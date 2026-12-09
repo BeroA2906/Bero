@@ -22,9 +22,10 @@ Ajan tanımları `.claude/agents/` altında. Kullanıcı birden fazla adımlı b
 
 ## Ajan Evi (kontrol merkezi)
 
-Instagram yönetimi için ajanların masalarını ve sohbeti gösteren sayfa: `ajan-evi/index.html`, yayınlanmış hali https://claude.ai/artifact/Eaj95vJyP3JeTDh8vx8H9n (artifact slug: 6dfc50f9-ef32-4f4a-abc1-5d44212e4fa5). Proje panosundaki işler sayfanın veritabanında `projects/<id>` belgelerinde tutulur (alanlar: title, desk, col = todo/doing/done, at). Masalar: yonetici, instagram, planlayici, gelistirici, testci, inceleyici.
+Instagram yönetimi için ajanların masalarını ve sohbeti gösteren sayfa: `ajan-evi/index.html`, yayınlanmış hali https://claude.ai/artifact/Eaj95vJyP3JeTDh8vx8H9n (artifact slug: 6dfc50f9-ef32-4f4a-abc1-5d44212e4fa5). Proje panosundaki işler sayfanın veritabanında `projects/<id>` belgelerinde tutulur (alanlar: title, desk, col = todo/doing/done, at). Masalar: her rolden iki masa, her biri kendi odasında (yonetici/yonetici2, instagram/instagram2, planlayici/planlayici2, gelistirici/gelistirici2, testci/testci2, inceleyici/inceleyici2). Dolu masaya verilen iş aynı roldeki boş masaya gider.
 
 - `instagram-masasi`: @market_boru_profil_ltd hesabını Metricool (marka id 8693392) ile izler.
 - Sohbet paneli: Ajan Evi'ndeki canlı sohbetin mesajları sayfanın veritabanında `sohbet/<id>` belgelerinde durur (alanlar: role = user/assistant/event, text, desk, at). Eski komutlar `komutlar/<id>` altında. Kullanıcı "sohbetteki isteklere bak" derse bunları oku; kod veya site gerektiren istekleri ilgili ajanla (`/ekip` ya da masa ajanı) yap ve panodaki işi güncelle.
 
-- Kod işleri: Ajan Evi sohbetinde kod istenirse sayfa `kod_yaz` aracıyla Claude Code Remote'ta tek seferlik bir zamanlanmış görev açar; o görev yeni bir Claude Code oturumu başlatır, işi `claude/ajan-evi-<konu>-<zaman>` dalına push eder ve sonucu `sohbet/<id>` belgesine yazar.
+- Kod işleri: Ajan Evi sohbetinde kod istenirse sayfa `kod_yaz` ile bu oturuma (session_01QWFLfzpnXsj8ZnVgDhWN3g) tek seferlik bir zamanlanmış görev gönderir. Görev gelince işi `claude/ajan-evi-<konu>-<zaman>` dalında yap, push et ve sonucu `sohbet/<id>` belgesine yaz; artifact'ı kullanıcı istemeden yeniden yayınlama.
+- Arka plan: masaya verilen her iş için sayfa 15 dk sonrasına yedek bir görev kurar; sayfa işi bitirirse görevi siler, kapandıysa yeni bir bulut oturumu işi bitirip sonucu `projects/<id>` ve `sohbet/` belgelerine yazar.

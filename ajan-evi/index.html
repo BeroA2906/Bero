@@ -131,7 +131,7 @@ input{flex:1 1 220px}
 .job.dn .tt{text-decoration:line-through;color:var(--mut)}
 .job select{min-height:36px;padding:4px 8px;font-size:14px}
 @media(max-width:900px){.main,.stage{grid-template-columns:minmax(0,1fr)}.chat{height:min(80vh,640px)}}
-@media(max-width:720px){.lb{font-size:12px;padding:5px 8px}.lb.ag .jb{font-size:10px}.board{grid-template-columns:minmax(0,1fr)}.hint{display:none}.lb.rm{display:none}.stage .scene{height:clamp(440px,130vw,560px)}.bub{max-width:170px}}
+@media(max-width:720px){.lb{font-size:10.5px;padding:3px 6px}.lb.ag .jb{font-size:9px}.board{grid-template-columns:minmax(0,1fr)}.hint{display:none}.lb.rm{display:none}.stage .scene{height:clamp(440px,130vw,560px)}.bub{max-width:170px}}
 </style>
 </head>
 <body>
@@ -170,20 +170,21 @@ input{flex:1 1 220px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
-const R=[
-{id:'gm',name:'01 Genel müdür',x:0,z:-1,w:7,d:9,c:'#e59a8f'},
-{id:'sosyal',name:'02 Sosyal medya',x:-12,z:-8,w:8,d:7,c:'#9d8fe0'},
-{id:'webo',name:'03 Toplantı odası',x:4,z:-8,w:8,d:7,c:'#6cc0b0'},
-{id:'yazilim',name:'04 Yazılım salonu',x:-12,z:-1,w:12,d:9,c:'#e0a066'},
-{id:'avlu',name:'05 Bahçe ve havuz',x:-4,z:-8,w:8,d:7,c:'#6db552'},
-{id:'mutfak',name:'06 Mutfak ve kafe',x:7,z:-1,w:5,d:9,c:'#ecdcbc'}];
-const D=[
-{id:'yonetici',job:'İşi dağıtır',room:'gm',x:3.5,z:2.5,name:'Yönetici',shirt:'#ff5a1f',role:'İşi parçalara böler, masalara dağıtır, sonucu sana toplu getirir.',call:'/ekip <görev>',does:['Planlayıcıdan plan alır','Geliştirici, testçi ve inceleyiciyi sırayla çalıştırır','Sorun çıkarsa en fazla 3 tur düzelttirir']},
-{id:'instagram',job:'Instagram’ı izler',room:'sosyal',x:-8,z:-5,name:'Instagram masası',shirt:'#c13584',role:'@market_boru_profil_ltd hesabını Metricool üzerinden izler.',call:'@instagram-masasi',does:[]},
-{id:'planlayici',job:'Plan çıkarır',room:'yazilim',x:-9.8,z:0.9,name:'Planlayıcı',shirt:'#6b5bd2',role:'Kodu inceler, adım adım plan çıkarır. Kod yazmaz.',call:'@planlayici',does:['Değişecek dosyalar','Numaralı adımlar','Test planı ve riskler']},
-{id:'gelistirici',job:'Kod yazar',room:'yazilim',x:-3.4,z:0.9,name:'Geliştirici',shirt:'#2f6fd8',role:'Planı uygular, kodu yazar.',call:'@gelistirici',does:['Projenin stiline uyar','Derleme ve testleri çalıştırır','Commit etmez, yöneticiye bırakır']},
-{id:'testci',job:'Test eder',room:'yazilim',x:-9.8,z:5.4,name:'Testçi',shirt:'#0f8a8a',role:'Test yazar ve çalıştırır; uygulama kodunu değiştirmez.',call:'@testci',does:['Normal, uç ve hata durumları','Testi geçsin diye zayıflatmaz']},
-{id:'inceleyici',job:'Kodu inceler',room:'yazilim',x:-3.4,z:5.4,name:'İnceleyici',shirt:'#b4532a',role:'Değişiklikleri hata ve güvenlik için inceler. Kod yazmaz.',call:'@inceleyici',does:['Doğruluk ve güvenlik','İsteğe uygunluk','Kalite']}];
+const BASE=[
+{id:'yonetici',job:'İşi dağıtır',name:'Yönetici',shirt:['#ff5a1f','#e8452b'],role:'İşi parçalara böler, masalara dağıtır, sonucu sana toplu getirir.',call:'/ekip <görev>',does:['Planlayıcıdan plan alır','Geliştirici, testçi ve inceleyiciyi sırayla çalıştırır','Sorun çıkarsa en fazla 3 tur düzelttirir']},
+{id:'instagram',job:'Instagram’ı izler',name:'Instagram masası',shirt:['#c13584','#9b2c8f'],role:'@market_boru_profil_ltd hesabını Metricool üzerinden izler.',call:'@instagram-masasi',does:[]},
+{id:'planlayici',job:'Plan çıkarır',name:'Planlayıcı',shirt:['#6b5bd2','#5348b8'],role:'Kodu inceler, adım adım plan çıkarır. Kod yazmaz.',call:'@planlayici',does:['Değişecek dosyalar','Numaralı adımlar','Test planı ve riskler']},
+{id:'gelistirici',job:'Kod yazar',name:'Geliştirici',shirt:['#2f6fd8','#1f57b0'],role:'Planı uygular, kodu yazar.',call:'@gelistirici',does:['Projenin stiline uyar','Derleme ve testleri çalıştırır','Commit etmez, yöneticiye bırakır']},
+{id:'testci',job:'Test eder',name:'Testçi',shirt:['#0f8a8a','#0b6e6e'],role:'Test yazar ve çalıştırır; uygulama kodunu değiştirmez.',call:'@testci',does:['Normal, uç ve hata durumları','Testi geçsin diye zayıflatmaz']},
+{id:'inceleyici',job:'Kodu inceler',name:'İnceleyici',shirt:['#b4532a','#93401d'],role:'Değişiklikleri hata ve güvenlik için inceler. Kod yazmaz.',call:'@inceleyici',does:['Doğruluk ve güvenlik','İsteğe uygunluk','Kalite']}];
+const FLOORS=['#f2b8a8','#f6cf9a','#d9b8f0','#f3b6d4','#b9c3f5','#a9d4f5','#a8e0d0','#c4e6a3','#9fd9d9','#bfe0b8','#f0c9a8','#e8d3a3'];
+const R=[],D=[];
+BASE.forEach((b,k)=>[0,1].forEach(n=>{const idx=k*2+n,front=idx>=6,col=idx%6,rx=-18+col*6,rz=front?2:-10,id=b.id+(n?'2':''),rid='o'+(idx+1);
+ R.push({id:rid,name:String(idx+1).padStart(2,'0')+' '+b.name+(n?' 2':'')+' odası',x:rx,z:rz,w:6,d:8,c:FLOORS[idx],k:idx});
+ D.push({...b,id,base:b.id,name:b.name+(n?' 2':''),shirt:b.shirt[n],room:rid,x:rx+3,z:rz+(front?4.6:4.2),call:b.call+(n?' (2. masa)':'')})}));
+const baseOf=id=>String(id||'').replace(/2$/,'');
+const twinsOf=id=>D.filter(d=>d.base===baseOf(id));
+const freeDesk=id=>{const t=twinsOf(id);const pref=t.find(d=>d.id===id)||t[0];return [pref,...t.filter(d=>d!==pref)].find(d=>!workOf(d.id)&&!queue.some(q=>(items.find(i=>i.id===q)||{}).desk===d.id))?.id||pref?.id||id};
 const COLS=[['todo','Yapılacak'],['doing','Yapılıyor'],['done','Bitti']];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
@@ -198,14 +199,14 @@ function deskStatus(d){
  const wk=workOf(d.id);if(wk)return['run','Çalışıyor'];
  if(busy&&busy.desk===d.id)return['run','Konuşuyor'];
  if(queue.some(id=>(items.find(i=>i.id===id)||{}).desk===d.id))return['run','Sırada iş var'];
- if(d.id==='instagram')return ig.state==='live'?['ok','Canlı veri']:ig.state==='err'?['bad','Bağlantı sorunu']:['warn','Son kayıt: '+ig.at];
+ if(d.base==='instagram')return ig.state==='live'?['ok','Canlı veri']:ig.state==='err'?['bad','Bağlantı sorunu']:['warn','Son kayıt: '+ig.at];
  return['','Hazır'];
 }
 function bubble(d){
  const wk=workOf(d.id);if(wk)return {t:'Çalışıyor: '+wk.title,x:wk.text?'…'+wk.text.replace(/^DURUM:\s*\w+\s*/i,'').replace(/\s+/g,' ').slice(-70):'düşünüyor…'};
  if(busy&&busy.desk===d.id)return 'Seninle konuşuyor…';
  if(d.id!==sel)return null;
- if(d.id==='instagram')return 'Takipçi '+fmt(ig.followers)+', son 30 günde '+fmt(ig.content)+' içerik';
+ if(d.base==='instagram')return 'Takipçi '+fmt(ig.followers)+', son 30 günde '+fmt(ig.content)+' içerik';
  return null;
 }
 
@@ -218,7 +219,7 @@ function chips(){
 function detail(){
  const d=D.find(x=>x.id===sel),[c,t]=deskStatus(d),mine=items.filter(i=>i.desk===d.id).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,3),rm=R.find(r=>r.id===d.room);
  let h=`<p class="small" style="margin:0 0 4px">${esc(rm.name)}</p><h2>${esc(d.name)}</h2><p class="role">${esc(d.role)}</p><span class="chip"><i class="dot ${c}"></i>${esc(t)}</span>`;
- if(d.id==='instagram'){
+ if(d.base==='instagram'){
   h+=`<div class="kv"><div><b>${fmt(ig.followers)}</b><span>Takipçi</span></div><div><b>${fmt(ig.following)}</b><span>Takip edilen</span></div><div><b>${fmt(ig.content)}</b><span>İçerik, son 30 gün</span></div><div><b>${fmt(ig.reach)}</b><span>Erişim, son 30 gün</span></div><div><b>${fmt(ig.inter)}</b><span>Etkileşim, son 30 gün</span></div><div><b>${ig.sched==null?'–':fmt(ig.sched)}</b><span>Planlı paylaşım</span></div></div>`;
   h+=`<p class="small">${ig.state==='live'?'Metricool’dan canlı, güncelleme: '+esc(ig.at)+'.':ig.state==='err'?esc(ig.err)+' Gösterilen rakamlar '+esc(ig.at)+' kaydı.':'Rakamlar '+esc(ig.at)+' kaydı; Metricool bağlantın açıksa sayfa canlı veriyi kendisi çeker.'} İçerik = gönderi + reels + hikâye. Takipçi kazanılan/kaybedilen: +${fmt(ig.gained)} / −${fmt(ig.lost)}.</p><p class="small"><a href="https://www.instagram.com/market_boru_profil_ltd/">Profili Instagram’da aç</a></p>`;
  }else h+=`<h3 style="margin-top:16px">Ne yapar</h3><ul class="t">${d.does.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
@@ -247,36 +248,36 @@ function build(){
  const s=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,0.1,300);
  s.add(new T.HemisphereLight(0xffffff,0x9bbf7a,0.75));
  const sun=new T.DirectionalLight(0xfff3dd,0.75);sun.position.set(18,30,10);sun.castShadow=true;
- Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22});sun.shadow.mapSize.set(2048,2048);s.add(sun);
+ Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30});sun.shadow.mapSize.set(2048,2048);s.add(sun);
  const M={},mat=c=>M[c]||(M[c]=new T.MeshLambertMaterial({color:c}));
  const box=(w,h,d,c,x,y,z,o={})=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),o.m||mat(c));m.position.set(x,y,z);m.castShadow=o.cs!==false;m.receiveShadow=true;s.add(m);return m};
  const cyl=(r1,r2,h,c,x,y,z,n=16)=>{const m=new T.Mesh(new T.CylinderGeometry(r1,r2,h,n),mat(c));m.position.set(x,y,z);m.castShadow=true;s.add(m);return m};
  const ball=(r,c,x,y,z)=>{const m=new T.Mesh(new T.SphereGeometry(r,18,14),mat(c));m.position.set(x,y,z);m.castShadow=true;s.add(m);return m};
  const grass=new T.Mesh(new T.PlaneGeometry(90,90),mat('#6fa84f'));grass.rotation.x=-Math.PI/2;grass.position.y=-0.42;grass.receiveShadow=true;s.add(grass);
- box(25,0.4,17,'#f1f1ee',0,-0.2,0,{cs:false});
+ box(37,0.4,21,'#f1f1ee',0,-0.2,0,{cs:false});
  const pick3=[];
  for(const r of R){const f=box(r.w-0.15,0.06,r.d-0.15,r.c,r.x+r.w/2,0.03,r.z+r.d/2,{cs:false});f.userData.room=r.id;pick3.push(f)}
+ box(35.8,0.05,3.8,'#e6dfd2',0,0.03,0,{cs:false});box(30,0.06,1.2,'#c9b79c',0,0.05,0,{cs:false});
  const glass=new T.MeshLambertMaterial({color:'#bfe3f2',transparent:true,opacity:0.35});
  const wall=(x1,z1,x2,z2,h,o={})=>{const L=Math.hypot(x2-x1,z2-z1),dx=(x2-x1)/L,dz=(z2-z1)/L,gap=o.door&&L>3?1.5:0,parts=gap?[[0,L/2-gap/2],[L/2+gap/2,L]]:[[0,L]];
   for(const[a,b]of parts){const l=b-a,cx=x1+dx*(a+l/2),cz=z1+dz*(a+l/2),horiz=Math.abs(dx)>0.5;
    box(horiz?l:0.2,h,horiz?0.2:l,'#fafafa',cx,h/2,cz,{m:o.glass?glass:null,cs:!o.glass});
    if(!o.glass)box(horiz?l:0.22,0.06,horiz?0.22:l,'#34404c',cx,h+0.03,cz,{cs:false})}};
- wall(-12.5,-8.5,12.5,-8.5,2.4);wall(-12.5,-8.5,-12.5,8.5,2.4);wall(-12.5,8.5,12.5,8.5,0.5);wall(12.5,-8.5,12.5,8.5,0.5);
- wall(-12,-1,12,-1,1.4,{door:true});wall(0,-1,0,8,1.4,{door:true});wall(7,-1,7,8,1.4,{door:true});
- wall(-4,-8,-4,-1,1.6,{glass:true});wall(4,-8,4,-1,1.6,{glass:true});
- for(const x of[-9,-6,6,9])box(1.8,1.1,0.05,'#2b3642',x,1.4,-8.37,{cs:false});
- for(const z of[2,5])box(0.05,1.1,1.8,'#2b3642',-12.37,1.4,z,{cs:false});
- box(5,0.08,3.4,'#3aa0cf',0,0.08,-4.5,{cs:false});box(5.6,0.12,0.3,'#f5f5f5',0,0.06,-2.65);box(5.6,0.12,0.3,'#f5f5f5',0,0.06,-6.35);
+ wall(-18.5,-10.5,18.5,-10.5,2.4);wall(-18.5,-10.5,-18.5,10.5,2.4);wall(-18.5,10.5,18.5,10.5,0.5);wall(18.5,-10.5,18.5,10.5,0.5);
+ for(let c=0;c<6;c++){const x=-18+c*6;wall(x,-2,x+6,-2,1.4,{door:true});wall(x,2,x+6,2,1.4,{door:true})}
+ for(let c=1;c<6;c++){const x=-18+c*6,gl=c%2===1;wall(x,-10,x,-2,gl?1.6:1.4,{glass:gl});wall(x,2,x,10,gl?1.6:1.4,{glass:gl})}
  const plant=(x,z,k=1)=>{cyl(0.28*k,0.22*k,0.45*k,'#c96f3b',x,0.23*k,z);ball(0.5*k,'#3f9a4a',x,0.85*k,z);ball(0.35*k,'#5bb85c',x+0.2*k,1.15*k,z-0.1*k)};
  const tree=(x,z,k)=>{cyl(0.18*k,0.25*k,1.4*k,'#7b5533',x,0.3*k-0.4,z);ball(1.1*k,'#4fa34f',x,1.6*k,z);ball(0.8*k,'#66bb5f',x+0.5*k,2.1*k,z+0.2*k)};
- plant(-11.3,-7.3);plant(3.3,-7.3);plant(11.3,-7.3);plant(-0.7,7.3);plant(6.3,0);plant(-3.3,-7.3,0.8);plant(-11.3,7.3);
- [[-16,-6,1.3],[-17,4,1.1],[15.5,-7,1.2],[16.5,3,1],[-6,11.5,0.9],[10,11.5,1.1],[0,-12,1.2],[-10,-12,1],[9,-12.5,1.3]].forEach(t=>tree(...t));
- for(const z of[1,3.6,6.2])box(0.4,1.6,1.4,'#8a5a32',-11.7,0.8,z);
- box(2.8,0.5,1,'#4a6fa5',3.5,0.25,6.6);box(2.8,0.6,0.25,'#3d5f8f',3.5,0.55,7.1);box(2.6,0.05,1.8,'#f6efe3',3.5,0.07,5.2,{cs:false});
- box(4.2,0.9,0.7,'#d9d4cc',9.5,0.45,0);box(4.2,0.06,0.75,'#6b6b6b',9.5,0.93,0);
- for(const[x,z]of[[8.5,3.5],[10.6,5.8]]){cyl(0.55,0.55,0.06,'#ffffff',x,0.75,z);cyl(0.06,0.06,0.72,'#555',x,0.37,z);for(const a of[0,2.1,4.2])cyl(0.2,0.2,0.45,'#f2a65a',x+Math.cos(a)*0.85,0.23,z+Math.sin(a)*0.85,10)}
- box(1.6,0.06,0.5,'#e8e3da',-8,0.07,-2.3,{cs:false});box(1.4,1.6,0.08,'#2b3642',-8,1.3,-8.3,{cs:false});
- box(2,1,0.6,'#b9c4cf',8,0.5,-7.6);box(3.2,0.1,1.6,'#9a6a3f',8,0.78,-4.5);box(0.2,0.74,0.2,'#6f4a2a',8,0.37,-4.5);for(const[x,z]of[[6.8,-5.6],[8,-5.6],[9.2,-5.6],[6.8,-3.4],[8,-3.4],[9.2,-3.4]])box(0.5,0.5,0.5,'#2a2f36',x,0.25,z);
+ [[-22,-7,1.3],[-23,4,1.1],[22,-8,1.2],[22.5,3,1],[-10,14,0.9],[9,14,1.1],[0,-14,1.2],[-12,-14.5,1],[12,-14,1.3],[-20,13,1]].forEach(t=>tree(...t));
+ for(const x of[-15,-9,-3,3,9,15])plant(x,0,0.7);
+ for(const r of R){const front=r.z>0,k=r.k%4,x0=r.x,z0=r.z,bx=front?z0+7.4:z0+0.6;
+  plant(x0+0.7,front?z0+7.3:z0+0.7,0.85);
+  if(!front)box(2,1.1,0.05,'#2b3642',x0+3,1.4,-10.37,{cs:false});
+  if(k===0){for(const zz of[0,1])box(0.4,1.5,1.3,'#8a5a32',x0+5.6,0.75,z0+2+zz*1.6)}
+  else if(k===1){box(2.4,0.45,0.9,'#4a6fa5',x0+3,0.23,front?z0+7.2:z0+1.0);box(2.4,0.5,0.22,'#3d5f8f',x0+3,0.5,front?z0+7.6:z0+0.6)}
+  else if(k===2){box(1.8,0.05,1.3,'#f6efe3',x0+3,0.07,front?z0+6.6:z0+6.6,{cs:false});cyl(0.4,0.4,0.05,'#fff',x0+5,0.6,front?z0+6.8:z0+6.8);cyl(0.05,0.05,0.58,'#555',x0+5,0.3,front?z0+6.8:z0+6.8)}
+  else{box(0.08,1,1.6,'#ffffff',x0+5.85,1.2,z0+4);box(0.6,0.9,0.5,'#b9c4cf',x0+0.5,0.45,front?z0+1:z0+7.3)}
+ }
  const glow=new T.RingGeometry(0.55,1.05,40),agents={};
  for(const d of D){
   const g=new T.Group();g.position.set(d.x,0,d.z);s.add(g);const pg=new T.Group();g.add(pg);const add=(m,par=g)=>{m.castShadow=true;par.add(m);m.userData.desk=d.id;pick3.push(m);return m};
@@ -294,7 +295,7 @@ function build(){
  for(const d of D){const e=document.createElement('div');e.className='lb';lbl.append(e);L['a'+d.id]={e,p:new T.Vector3(d.x,0.1,d.z+0.85),a:0.5};
   const b=document.createElement('div');b.className='bub';lbl.append(b);L['b'+d.id]={e:b,p:new T.Vector3(d.x,2.1,d.z-0.7),a:0.5,b:1}}
  let W=1,H=1,compact=false;
- const size=()=>{W=sc.clientWidth;H=sc.clientHeight;rnd.setSize(W,H,false);const ph=W<600,asp=W/H,hh=Math.max((ph?11.6:15.5)/asp,ph?0:10.5),hw=hh*asp;cam.def=ph?Math.PI/2-0.3:Math.PI/4;if(!cam.moved)cam.az=cam.def;Object.assign(camera,{left:-hw,right:hw,top:hh,bottom:-hh});camera.updateProjectionMatrix();labelsDirty=true};
+ const size=()=>{W=sc.clientWidth;H=sc.clientHeight;rnd.setSize(W,H,false);const ph=W<600,asp=W/H,hh=Math.max((ph?17:19.8)/asp,ph?0:12.5),hw=hh*asp;cam.def=ph?Math.PI/2-0.3:Math.PI/4;if(!cam.moved)cam.az=cam.def;Object.assign(camera,{left:-hw,right:hw,top:hh,bottom:-hh});camera.updateProjectionMatrix();labelsDirty=true};
  const ro=new ResizeObserver(size);ro.observe(sc);size();
  const v=new T.Vector3(),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
  function labels(){
@@ -356,7 +357,7 @@ const deskIds=D.map(d=>d.id),colName={todo:'Yapılacak',doing:'Yapılıyor',done
 const TOOLS=[
 {name:'gorevleri_listele',description:'Ofise verilmiş işleri döndürür (başlık, masa, durum).',inputSchema:{type:'object',properties:{}},execute:()=>items.filter(i=>D.some(d=>d.id===i.desk)).slice(-30).map(i=>({title:i.title,desk:i.desk,durum:running[i.id]?'çalışıyor':queue.includes(i.id)?'sırada':i.result?'bitti':'bekliyor'}))},
 {name:'gorev_ver',description:'Bir masaya iş verir. O masadaki ajan işe hemen kendisi başlar ve bitince sonucu sohbete yazar.',inputSchema:{type:'object',properties:{title:{type:'string',maxLength:120},desk:{type:'string',enum:deskIds}},required:['title','desk']},
- execute:({title,desk})=>{if(!deskIds.includes(desk))throw new Error('Bilinmeyen masa');const i={id:newId('p'),title:String(title).slice(0,120),desk,col:'doing',at:Date.now()};items=[...items,i];put(i);addEvent(`${D.find(d=>d.id===desk).name} işe başladı: ${i.title}`);startWork(i.id);return{ok:true,not:'ajan işe başladı'}}},
+ execute:({title,desk})=>{if(!deskIds.includes(desk))throw new Error('Bilinmeyen masa');desk=freeDesk(desk);const i={id:newId('p'),title:String(title).slice(0,120),desk,col:'doing',at:Date.now()};items=[...items,i];put(i);addEvent(`${D.find(d=>d.id===desk).name} işe başladı: ${i.title}`);startWork(i.id);return{ok:true,not:'ajan işe başladı'}}},
 {name:'instagram_durumu',description:'@market_boru_profil_ltd hesabının sayfadaki son rakamlarını döndürür (son 30 gün).',inputSchema:{type:'object',properties:{}},execute:()=>({kaynak:ig.state==='live'?'Metricool canlı':'kayıt '+ig.at,takipci:ig.followers,takip_edilen:ig.following,icerik_30g:ig.content,erisim_30g:ig.reach,etkilesim_30g:ig.inter,planli_paylasim:ig.sched})}];
 let sampleFn;const getSample=async()=>{if(sampleFn===undefined){try{sampleFn=await window.claude?.use?.('sample')}catch{sampleFn=null}sampleFn=sampleFn||null}return sampleFn};
 function ofisDurumu(desk){
@@ -404,11 +405,22 @@ document.addEventListener('click',e=>{
 try{msgs=JSON.parse(localStorage.getItem('ajanevi-chat')||'[]')}catch{msgs=[]}
 
 /* ---------- workers: agents do their tasks ---------- */
-const MAXW=3,tries={};let armed=false;
+const MAXW=6,tries={};let armed=false;
 let pendingMedia=[];
 function resume(){if(!armed)return;for(const j of pendingMedia.splice(0)){if(!mediaJobs[j.id])(j.kind==='video'?trackVideo:j.kind==='code'?trackCode:trackImage)(j)}for(const i of items)if(D.some(d=>d.id===i.desk)&&i.col!=='done'&&!i.result&&!running[i.id]&&!queue.includes(i.id)&&(tries[i.id]||0)<3)startWork(i.id)}
 const arm=()=>{if(armed)return;armed=true;resume()};document.addEventListener('pointerdown',arm);document.addEventListener('keydown',arm);
-function startWork(id){if(running[id]||queue.includes(id))return;queue.push(id);render();setTimeout(pump,0)}
+function startWork(id){if(running[id]||queue.includes(id))return;queue.push(id);render();setTimeout(pump,0);backup(id)}
+const BG_ENV='env_01GCsZB23N7T3m9zsebBCGJT',BG_SLUG='6dfc50f9-ef32-4f4a-abc1-5d44212e4fa5';
+async function backup(id){const it=items.find(x=>x.id===id);if(!it||it.result||it.bk)return;const d=D.find(x=>x.id===it.desk);if(!d)return;
+ const mcp=await getMcp().catch(()=>null);if(!mcp)return;const mid='m'+id.slice(1)+'bg';
+ const prompt=`Ajan Evi arka plan işi. Kullanıcı sayfayı kapattıysa işin yarım kalmaması için bu oturum açıldı.
+1. ArtifactData (ya da claude-artifacts db_get) ile Ajan Evi veritabanında (slug ${BG_SLUG}) projects/${id} belgesini oku. Belgede result alanı doluysa ya da col "done" ise iş zaten bitmiştir: hiçbir şey yapma ve dur.
+2. Değilse "${d.name}" olarak işi yap. Rolün: ${d.role} İş: «${it.title}». Instagram verisi gerekiyorsa Metricool (marka id 8693392) araçlarını kullan. Kod yazma, hiçbir şey paylaşma ya da yayınlama, kimseye mesaj gönderme.
+3. Sonucu Türkçe, kısa yaz (en fazla 10 satır). projects/${id} belgesine aynı alanları koruyarak col:"done", result:<sonuç>, at:<şu anki zaman ms> yaz; sohbet/${mid} belgesine {"id":"${mid}","role":"assistant","desk":"${d.id}","text":"“${it.title.replace(/"/g,"'")}” işini bitirdim (arka planda).\\n\\n<sonuç>","at":<şu anki zaman ms>} yaz.`;
+ try{const r=pl(await mcp.callTool(CCR,'create_trigger',{name:('Ajan Evi arka plan: '+it.title).slice(0,80),prompt,initiation:'human_request',create_new_session_on_fire:true,run_once_at:new Date(Date.now()+15*60000).toISOString().replace(/\.\d+Z$/,'Z'),environment_id:BG_ENV}));
+  const tid=findIn(r,/^(trigger_)?id$/i,/(trig_[\w-]+)/);if(!tid||!/^trig_/.test(tid))return;
+  const cur=items.find(x=>x.id===id);if(!cur)return;if(cur.result){unbackup(tid);return}const n={...cur,bk:tid};items=items.map(x=>x.id===id?n:x);put(n)}catch{}}
+async function unbackup(tid){if(!tid)return;const mcp=await getMcp().catch(()=>null);if(!mcp)return;try{await mcp.callTool(CCR,'delete_trigger',{trigger_id:tid})}catch{}}
 function pump(){
  for(let k=0;k<queue.length&&Object.keys(running).length<MAXW;k++){const id=queue[k],it=items.find(x=>x.id===id);
   if(!it||it.result){queue.splice(k--,1);continue}
@@ -424,7 +436,7 @@ Yanıtının ilk satırı yalnızca "DURUM: bitti" ya da "DURUM: claude_code" ol
 async function work(it){
  const r=running[it.id]={desk:it.desk,title:it.title,text:''};render();
  const d=D.find(x=>x.id===it.desk),fin=(col,res,note)=>{delete running[it.id];const cur=items.find(x=>x.id===it.id);
-  if(cur){const n={...cur,col:'done',result:res,at:Date.now()};items=items.map(x=>x.id===it.id?n:x);put(n)}
+  if(cur){const n={...cur,col:'done',result:res,at:Date.now()};delete n.bk;items=items.map(x=>x.id===it.id?n:x);put(n);unbackup(cur.bk)}
   const m={id:newId('m'),role:'assistant',text:note+'\n\n'+res,desk:it.desk,at:Date.now()};msgs=[...msgs,m];putMsg(m);
   render();pump()};
  const smp=await getSample();
@@ -481,14 +493,14 @@ const MEDIA_TOOLS=[
  execute:async({baslik,aciklama,proje_id})=>{const mcp=await getMcp();if(!mcp)throw new Error('Uygulama bağlantısı bu görünümde yok');
   const r=pl(await mcp.callTool(HF,'compose',{prompt:String(aciklama).slice(0,2000),...(proje_id?{projectId:String(proje_id)}:{})}));
   const pid=findIn(r,/project_?id/i,/project[_ ]?id"?\s*[:=]\s*"?([\w-]{6,})/i);if(!pid)throw new Error('HeyGen proje numarası dönmedi');
-  const j={id:newId('v'),kind:'video',ref:pid,label:String(baslik).slice(0,80),desk:talk==='yonetici'?'instagram':talk,status:'pending',at:Date.now()};saveJob(j);addEvent(`Video hazırlanıyor: ${j.label}`);trackVideo(j);return{ok:true,proje_id:pid,not:'video birkaç dakikada hazır olur, bitince sohbete bağlantı gelecek'}}},
+  const j={id:newId('v'),kind:'video',ref:pid,label:String(baslik).slice(0,80),desk:freeDesk(baseOf(talk)==='yonetici'?'instagram':talk),status:'pending',at:Date.now()};saveJob(j);addEvent(`Video hazırlanıyor: ${j.label}`);trackVideo(j);return{ok:true,proje_id:pid,not:'video birkaç dakikada hazır olur, bitince sohbete bağlantı gelecek'}}},
 {name:'gorsel_yap',description:'Canva ile görsel üretir (paylaşım görseli, kapak, ürün görseli). oran: kare, dikey ya da yatay.',
  inputSchema:{type:'object',properties:{baslik:{type:'string',maxLength:80},istek:{type:'string',maxLength:1500},oran:{type:'string',enum:['kare','dikey','yatay','4:5']}},required:['baslik','istek']},
  execute:async({baslik,istek,oran})=>{const mcp=await getMcp();if(!mcp)throw new Error('Uygulama bağlantısı bu görünümde yok');
   const ar={kare:'SQUARE_1_1',dikey:'PORTRAIT_9_16',yatay:'LANDSCAPE_16_9','4:5':'PORTRAIT_4_5'}[oran];
   const r=pl(await mcp.callTool(CV,'generate-image',{prompt:String(istek).slice(0,1500),...(ar?{aspectRatio:ar}:{}),user_intent:'Ajan Evi: Instagram için görsel üret'}));
   const jid=findIn(r,/^job_?id$/i,/job_?id"?\s*[:=]\s*"?([\w-]{6,})/i);if(!jid)throw new Error('Canva iş numarası dönmedi');
-  const j={id:newId('g'),kind:'image',ref:jid,label:String(baslik).slice(0,80),desk:talk==='yonetici'?'instagram':talk,status:'pending',at:Date.now()};saveJob(j);addEvent(`Görsel hazırlanıyor: ${j.label}`);trackImage(j);return{ok:true,not:'görsel hazır olunca sohbete bağlantı gelecek'}}},
+  const j={id:newId('g'),kind:'image',ref:jid,label:String(baslik).slice(0,80),desk:freeDesk(baseOf(talk)==='yonetici'?'instagram':talk),status:'pending',at:Date.now()};saveJob(j);addEvent(`Görsel hazırlanıyor: ${j.label}`);trackImage(j);return{ok:true,not:'görsel hazır olunca sohbete bağlantı gelecek'}}},
 {name:'en_iyi_paylasim_saati',description:'Önümüzdeki 7 gün için Instagram’da en iyi paylaşım saatlerini Metricool’dan getirir.',inputSchema:{type:'object',properties:{}},
  execute:async()=>{const mcp=await getMcp();if(!mcp)throw new Error('Uygulama bağlantısı yok');const n=new Date(),e=new Date(n);e.setDate(e.getDate()+7);
   const r=pl(await mcp.callTool(MC,'getBestTimeToPostByNetwork',{brandId:BRAND,fromDate:ymd(n)+'T00:00:00+03:00',toDate:ymd(e)+'T23:59:59+03:00',timezone:'Europe/Istanbul',socialNetwork:'instagram'}));
@@ -502,39 +514,35 @@ TOOLS.push(...MEDIA_TOOLS);
 /* ---------- code work via a Claude Code cloud session ---------- */
 const CCR='Claude Code Remote',ENV='env_01GCsZB23N7T3m9zsebBCGJT',SLUG='6dfc50f9-ef32-4f4a-abc1-5d44212e4fa5';
 function findObj(o,pred,d=0){if(!o||typeof o!=='object'||d>8)return null;if(!Array.isArray(o)&&pred(o))return o;for(const v of Object.values(o)){const r=findObj(v,pred,d+1);if(r)return r}return null}
-function codePrompt(istek,branch,mid){return `Bu iş, kullanıcının "Ajan Evi" sayfasındaki sohbetten verdiği bir kod işidir. Kullanıcının isteği: «${istek}»
+const CODE_SESSION='session_01QWFLfzpnXsj8ZnVgDhWN3g';
+function codePrompt(istek,branch,mid){return `Ajan Evi kod işi (kullanıcının Ajan Evi sohbetinden). Kullanıcının isteği: «${istek}»
 
-Adımlar:
-1. mcp__claude-code-remote__add_repo aracıyla owner "BeroA2906", repo "Bero", access "push" olarak depoyu ekle ve aracın verdiği komutla klonla.
-2. Yeni bir dal aç: ${branch}. Varsayılan dala doğrudan push etme, pull request açma, birleştirme yapma.
-3. İsteği uygula. Depodaki CLAUDE.md talimatlarına uy; projede test varsa çalıştır.
-4. Değişiklikleri commit edip ${branch} dalına push et.
-5. Bitince sonucu Ajan Evi sohbetine yaz: claude-artifacts bağlayıcısının db_write aracıyla slug "${SLUG}", op "set", path "sohbet/${mid}", data {"role":"assistant","desk":"gelistirici","text":"<Türkçe, en fazla 4 cümle: ne yapıldı, hangi dal, test sonucu>","at":<şu anki zaman, milisaniye>}. Bu araç yoksa bu adımı atla.
-Kimseye mesaj, yorum ya da e-posta gönderme; depo dışındaki hiçbir şeyi değiştirme. İstek belirsizse en makul yorumu seç ve özette belirt.`}
+Bu oturumdaki BeroA2906/Bero deposunda yap:
+1. Varsayılan daldan yeni bir dal aç: ${branch}. Varsayılan dala push etme, pull request açma, birleştirme yapma.
+2. İsteği uygula; CLAUDE.md talimatlarına uy, test et.
+3. Commit edip ${branch} dalına push et. Ajan Evi sayfasını (artifact) yeniden yayınlama; kullanıcı "yayına al" derse yayınlanır.
+4. Sonucu Ajan Evi sohbetine yaz: db_write ile slug "${SLUG}", path "sohbet/${mid}", data {"id":"${mid}","role":"assistant","desk":"gelistirici","text":"<Türkçe, en fazla 3 kısa cümle: ne yapıldı, hangi dal, test sonucu>","at":<şu anki zaman ms>}.
+Depo ve Ajan Evi veritabanı dışında hiçbir şeyi değiştirme, kimseye mesaj gönderme.`}
 async function trackCode(j){
- const mcp=await getMcp();if(!mcp)return;jobStart(j);mediaJobs[j.id].text='Claude Code oturumu çalışıyor…';const t0=Date.now();
- while(Date.now()-t0<3*3600000){
-  await sleep(60000);
+ const mcp=await getMcp();if(!mcp)return;jobStart(j);mediaJobs[j.id].text='Claude Code’a iletiliyor…';const t0=Date.now();
+ while(Date.now()-t0<20*60000){
+  await sleep(30000);
   let p;try{p=pl(await mcp.callTool(CCR,'list_triggers',{include_completed:true,limit:50}))}catch{continue}
-  const t=findObj(p,o=>o.id===j.ref);const lr=t&&t.last_run;if(!lr)continue;
-  if(lr.session_id&&!j.session){j.session=String(lr.session_id);saveJob(j)}
-  const st=String(lr.status||'').toUpperCase();
-  if(lr.finished_at||/SUCCEEDED|FAILED|ERROR|CANCEL/.test(st)){
-   const ok=/SUCCEEDED/.test(st);j.status=ok?'done':'failed';saveJob(j);jobEnd(j);
-   const link=j.session&&/^session_[\w-]+$/.test(j.session)?{url:'https://claude.ai/code/'+j.session,label:'Claude Code oturumunu aç'}:{url:'https://claude.ai/code',label:'Claude Code’u aç'};
-   postAgent('gelistirici',ok?`Kod işi tamamlandı: ${j.label}. Değişiklikler ${j.branch} dalında.`:`Kod işi tamamlanamadı: ${j.label}. Ayrıntılar oturumda.`,link);return}
+  const t=findObj(p,o=>o.id===j.ref);const lr=t&&t.last_run;if(!lr)continue;const st=String(lr.status||'').toUpperCase();
+  if(/SUCCEEDED/.test(st)){j.status='sent';saveJob(j);jobEnd(j);addEvent(`Kod işi Claude Code’a iletildi: ${j.label}. Bitince sonuç buraya gelecek.`);return}
+  if(/FAILED|ERROR|CANCEL/.test(st)){j.status='failed';saveJob(j);jobEnd(j);postAgent(j.desk,`Kod işi Claude Code’a iletilemedi: ${j.label}. Claude Code oturumu kapalı olabilir.`,{url:'https://claude.ai/code/'+CODE_SESSION,label:'Claude Code’u aç'});return}
  }
- jobEnd(j);postAgent('gelistirici','Kod işi uzun sürüyor; ilerlemeyi Claude Code’dan izleyebilirsin.',{url:'https://claude.ai/code',label:'Claude Code’u aç'});
+ jobEnd(j);
 }
-MEDIA_TOOLS.push({name:'kod_yaz',description:'Kod yazdırır: buluttaki gerçek bir Claude Code oturumu başlatır; oturum BeroA2906/Bero deposunda çalışır, değişiklikleri yeni bir dala push eder, bitince sonucu sohbete yazar (birkaç dakikadan uzun sürebilir). Kullanıcı kod, sayfa, uygulama, otomasyon ya da Ajan Evi’nin kendisinde değişiklik isterse kullan. istek: ne yapılacağının ayrıntılı ve tek başına anlaşılır tarifi.',
+MEDIA_TOOLS.push({name:'kod_yaz',description:'Kod yazdırır: işi Ajan Evi’yi kuran Claude Code oturumuna iletir; o oturum BeroA2906/Bero deposunda çalışır, değişiklikleri yeni bir dala push eder, bitince sonucu sohbete yazar (birkaç dakikadan uzun sürebilir). Kullanıcı kod, sayfa, uygulama, otomasyon ya da Ajan Evi’nin kendisinde değişiklik isterse kullan. istek: ne yapılacağının ayrıntılı ve tek başına anlaşılır tarifi.',
  inputSchema:{type:'object',properties:{baslik:{type:'string',maxLength:80},istek:{type:'string',maxLength:3000}},required:['baslik','istek']},
  execute:async({baslik,istek})=>{const mcp=await getMcp();if(!mcp)throw new Error('Claude Code bağlantısı bu görünümde yok');
   const slugT=String(baslik).toLowerCase().replace(/[ğ]/g,'g').replace(/[ü]/g,'u').replace(/[ş]/g,'s').replace(/[ıi̇]/g,'i').replace(/[ö]/g,'o').replace(/[ç]/g,'c').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30)||'is';
   const branch='claude/ajan-evi-'+slugT+'-'+Date.now().toString(36),mid=newId('m'),at=new Date(Date.now()+70000).toISOString().replace(/\.\d+Z$/,'Z');
-  const r=pl(await mcp.callTool(CCR,'create_trigger',{name:('Ajan Evi kod: '+baslik).slice(0,80),prompt:codePrompt(String(istek).slice(0,3000),branch,mid),initiation:'human_request',create_new_session_on_fire:true,run_once_at:at,environment_id:ENV,notifications:{push:true}}));
+  const r=pl(await mcp.callTool(CCR,'create_trigger',{name:('Ajan Evi kod: '+baslik).slice(0,80),prompt:codePrompt(String(istek).slice(0,3000),branch,mid),initiation:'human_request',persistent_session_id:CODE_SESSION,run_once_at:at}));
   const tid=findIn(r,/^(trigger_)?id$/i,/(trig_[\w-]+)/);if(!tid||!/^trig_/.test(tid))throw new Error('Claude Code görevi oluşturulamadı');
-  const j={id:newId('k'),kind:'code',ref:tid,label:String(baslik).slice(0,80),branch,desk:'gelistirici',status:'pending',at:Date.now()};saveJob(j);addEvent(`Geliştirici kod işine başladı: ${j.label}`);trackCode(j);
-  return{ok:true,dal:branch,not:'Claude Code oturumu yaklaşık bir dakika içinde başlar; bitince sonuç sohbete gelir'}}});
+  const j={id:newId('k'),kind:'code',ref:tid,label:String(baslik).slice(0,80),branch,desk:freeDesk('gelistirici'),status:'pending',at:Date.now()};saveJob(j);addEvent(`Geliştirici kod işine başladı: ${j.label}`);trackCode(j);
+  return{ok:true,dal:branch,not:'İş yaklaşık bir dakika içinde Claude Code’a iletilir; bitince sonuç sohbete gelir'}}});
 TOOLS.push(MEDIA_TOOLS[MEDIA_TOOLS.length-1]);
 
 async function confirmPost(id,yes){
