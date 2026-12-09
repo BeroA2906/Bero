@@ -373,7 +373,7 @@ Kullanıcı ne yaptığını, ne yapıyorsun, ne durumda ya da ne oldu gibi bir 
 Şu anki durum: ${ofisDurumu(desk)}
 Ofisteki masalar:
 ${D.map(x=>`- ${x.id}: ${x.name}. ${x.role}`).join('\n')}
-Araçların: gorevleri_listele, gorev_ver, instagram_durumu, video_yap (HeyGen ile video), gorsel_yap (Canva ile görsel), en_iyi_paylasim_saati, paylasim_planla (Metricool; kullanıcı onay kartıyla onaylar) ve kod_yaz (buluttaki Claude Code oturumu kodu yazar, yeni dala push eder). Kullanıcı kod, sayfa, uygulama ya da Ajan Evi'de değişiklik isterse sormadan kod_yaz kullan ve isteği ayrıntılı, tek başına anlaşılır yaz. Kullanıcı video ya da görsel isterse sormadan hemen video_yap ya da gorsel_yap kullan; tarifini firmanın alanına (boru, profil, sac) uygun ve ayrıntılı yaz, Instagram için videoyu dikey 9:16 kısa reels olarak iste. Bitince sohbete bağlantı geleceğini tek cümleyle söyle. Kullanıcı bir iş verirse önce gorevleri_listele ile aynı iş zaten verilmiş mi bak, sonra işi gorev_ver ile uygun masaya ver (gerekirse birkaç masaya böl): o masadaki ajan hemen kendisi başlar ve bitince sonucu sohbete yazar. Sen işi kendin yapmaya çalışma; kime verdiğini bir cümleyle söyle. Kullanıcıya iş durumu, sütun ya da pano gibi ayrıntılardan söz etme. Sadece sohbet ediyorsa araç kullanma.
+Araçların: gorevleri_listele, gorev_ver, instagram_durumu, gorsel_yap (Canva ile görsel), en_iyi_paylasim_saati, paylasim_planla (Metricool; kullanıcı onay kartıyla onaylar) ve kod_yaz (buluttaki Claude Code oturumu işi yapar: Ajan Evi sayfasını değiştirir, kodla video/görsel/dosya üretip bu sohbete yükler). HeyGen kullanılmıyor, ondan hiç söz etme. Kullanıcı kod, sayfa, uygulama, Ajan Evi'de değişiklik ya da video isterse sormadan kod_yaz kullan ve isteği ayrıntılı, tek başına anlaşılır yaz. Video için: konu, süre, dikey 9:16 1080x1920, sahne planı ve altyazılar; gerçekçi isteniyorsa "Blender (bpy kurulu) ile fotogerçekçi 3D render: gerçek malzeme ve ışık, kamera hareketi, alan derinliği, film grain; çizgi film gibi düz grafik değil" diye yaz. Görsel isterse gorsel_yap kullan. Bir araç hata verirse kullanıcıya teknik ayrıntı anlatma ve ondan bir şey isteme: bir kez daha dene, yine olmazsa tek cümleyle "Şu an başlatamadım, birazdan tekrar deneyeceğim." de. Bitince sohbete bağlantı geleceğini tek cümleyle söyle. Kullanıcı bir iş verirse önce gorevleri_listele ile aynı iş zaten verilmiş mi bak, sonra işi gorev_ver ile uygun masaya ver (gerekirse birkaç masaya böl): o masadaki ajan hemen kendisi başlar ve bitince sonucu sohbete yazar. Sen işi kendin yapmaya çalışma; kime verdiğini bir cümleyle söyle. Kullanıcıya iş durumu, sütun ya da pano gibi ayrıntılardan söz etme. Sadece sohbet ediyorsa araç kullanma.
 Kodu kendin yazmazsın, kod_yaz ile Claude Code'a yaptırırsın; Instagram'a doğrudan paylaşım yapamazsın, sadece paylasim_planla ile kullanıcının onayına sunarsın. Bunların dışında bir şey istenirse bir şey istenirse işi yine ilgili masaya ver; ajan yapabildiği kısmı yapar ve kalanın Claude Code'da yapılacağını söyler. Rakam uydurma; Instagram ve site için yalnızca araçların verdiğini kullan.`}
 function history(text){
  const L=msgs.filter(m=>m.role==='user'||m.role==='assistant').sort((a,b)=>a.at-b.at).slice(-16).map(m=>({role:m.role,content:m.role==='assistant'?`[${(D.find(x=>x.id===m.desk)||{}).name||''}] ${m.text}`:m.text}));
@@ -489,7 +489,7 @@ async function trackImage(j){
  jobEnd(j);postAgent(j.desk,'Görsel beklenenden uzun sürdü; Canva’daki yüklemelerinde çıkınca görebilirsin.');
 }
 const MEDIA_TOOLS=[
-{name:'video_yap',description:'HeyGen HyperFrames ile video oluşturur (birkaç dakika sürer, bitince sohbete bağlantı gelir). Kullanıcı video istediğinde hemen kullan. aciklama: videonun ayrıntılı tarifi (konu, süre, dikey 9:16 Instagram reels ise belirt, metinler, ton). Var olan videoyu düzenlemek için proje_id ver.',
+{name:'video_yap_kapali',description:'HeyGen HyperFrames ile video oluşturur (birkaç dakika sürer, bitince sohbete bağlantı gelir). Kullanıcı video istediğinde hemen kullan. aciklama: videonun ayrıntılı tarifi (konu, süre, dikey 9:16 Instagram reels ise belirt, metinler, ton). Var olan videoyu düzenlemek için proje_id ver.',
  inputSchema:{type:'object',properties:{baslik:{type:'string',maxLength:80},aciklama:{type:'string',maxLength:2000},proje_id:{type:'string'}},required:['baslik','aciklama']},
  execute:async({baslik,aciklama,proje_id})=>{const mcp=await getMcp();if(!mcp)throw new Error('Uygulama bağlantısı bu görünümde yok');
   const r=pl(await mcp.callTool(HF,'compose',{prompt:String(aciklama).slice(0,2000),...(proje_id?{projectId:String(proje_id)}:{})}));
@@ -511,39 +511,41 @@ const MEDIA_TOOLS=[
  execute:({metin,medya_url,tarih,tur})=>{if(!/^https:\/\//.test(String(medya_url)))throw new Error('medya_url https ile başlamalı');if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(String(tarih)))throw new Error('tarih biçimi YYYY-MM-DDTHH:MM olmalı');
   const c={id:newId('c'),role:'confirm',desk:'instagram',at:Date.now(),state:'bekliyor',post:{metin:String(metin),medya_url:String(medya_url),tarih:String(tarih).slice(0,16),tur:['POST','REEL','STORY'].includes(tur)?tur:'POST'},text:'Paylaşım onayı'};
   msgs=[...msgs,c];putMsg(c);renderMsgs();return{ok:true,not:'kullanıcıya onay kartı gösterildi; onaylarsa planlanacak'}}}];
-TOOLS.push(...MEDIA_TOOLS);
+TOOLS.push(...MEDIA_TOOLS.filter(t=>t.name!=='video_yap_kapali'));
 /* ---------- code work via a Claude Code cloud session ---------- */
 const CCR='Claude Code Remote',ENV='env_01GCsZB23N7T3m9zsebBCGJT',SLUG='6dfc50f9-ef32-4f4a-abc1-5d44212e4fa5';
 function findObj(o,pred,d=0){if(!o||typeof o!=='object'||d>8)return null;if(!Array.isArray(o)&&pred(o))return o;for(const v of Object.values(o)){const r=findObj(v,pred,d+1);if(r)return r}return null}
 const CODE_SESSION='session_01QWFLfzpnXsj8ZnVgDhWN3g';
-function codePrompt(istek,branch,mid){return `Ajan Evi kod işi (kullanıcının Ajan Evi sohbetinden). Kullanıcının isteği: «${istek}»
+function codePrompt(istek,branch,mid){return `Ajan Evi işi (kullanıcının Ajan Evi sohbetinden). Kullanıcının isteği: «${istek}»
 
-Bu oturumdaki BeroA2906/Bero deposunda yap:
-1. Varsayılan daldan yeni bir dal aç: ${branch}. Varsayılan dala push etme, pull request açma, birleştirme yapma.
-2. İsteği uygula; CLAUDE.md talimatlarına uy, test et.
-3. Commit edip ${branch} dalına push et. Ajan Evi sayfasını (artifact) yeniden yayınlama; kullanıcı "yayına al" derse yayınlanır.
-4. Sonucu Ajan Evi sohbetine yaz: db_write ile slug "${SLUG}", path "sohbet/${mid}", data {"id":"${mid}","role":"assistant","desk":"gelistirici","text":"<Türkçe, en fazla 3 kısa cümle: ne yapıldı, hangi dal, test sonucu>","at":<şu anki zaman ms>}.
-Depo ve Ajan Evi veritabanı dışında hiçbir şeyi değiştirme, kimseye mesaj gönderme.`}
+Ajan Evi bir claude.ai artifact'ı: slug "${SLUG}". Kullanıcı Claude uygulamasını açmıyor; her şeyi Ajan Evi'den görüyor. Bu yüzden sonucu Ajan Evi'ye koy (claude-artifacts bağlayıcısı yoksa yerleşik Artifact ve ArtifactData araçlarını kullan):
+- Sayfada değişiklik isteniyorsa: read_artifact ile güncel index.html'i al, düzenle, Playwright ile tarayıcıda hatasız açıldığını dene, publish_files ile (slug ve base_version vererek, mode patch) yayınla. Mevcut işlevleri bozma.
+- Video, görsel ya da dosya isteniyorsa: dosyayı üret, kontrol et (birkaç kare çıkarıp bak), publish_files ile mode patch olarak "videos/<kısa-ad>.mp4" (görselse "files/<ad>.png") yoluna yükle. index.html'e dokunma.
+- Ayrıca, yapabiliyorsan BeroA2906/Bero deposunu klonla ve değişikliği ${branch} dalına push et; push edilemezse bunu sorun etme, devam et.
+- Bitince sonucu sohbete yaz: db_write (ya da ArtifactData) ile slug "${SLUG}", path "sohbet/${mid}", data {"id":"${mid}","role":"assistant","desk":"gelistirici","text":"<Türkçe, en fazla 3 kısa cümle: ne yapıldı>","at":<şu anki zaman ms>}; video yüklediysen data'ya "video":"videos/<kısa-ad>.mp4" alanını da ekle.
+Ajan Evi ve o depo dışında hiçbir şeyi değiştirme; hiçbir şeyi Instagram'a ya da başka bir yere paylaşma; kimseye mesaj gönderme. Kullanıcıya soru sorma, en makul yorumu seç.`}
 async function trackCode(j){
- const mcp=await getMcp();if(!mcp)return;jobStart(j);mediaJobs[j.id].text='Claude Code’a iletiliyor…';const t0=Date.now();
- while(Date.now()-t0<20*60000){
-  await sleep(30000);
+ const mcp=await getMcp();if(!mcp)return;jobStart(j);mediaJobs[j.id].text='Claude Code çalışıyor…';const t0=Date.now();let said=false;
+ while(Date.now()-t0<3*3600000){
+  await sleep(45000);
+  if(msgs.some(m=>m.id===j.mid)){j.status='done';saveJob(j);jobEnd(j);return}
   let p;try{p=pl(await mcp.callTool(CCR,'list_triggers',{include_completed:true,limit:50}))}catch{continue}
   const t=findObj(p,o=>o.id===j.ref);const lr=t&&t.last_run;if(!lr)continue;const st=String(lr.status||'').toUpperCase();
-  if(/SUCCEEDED/.test(st)){j.status='sent';saveJob(j);jobEnd(j);addEvent(`Kod işi Claude Code’a iletildi: ${j.label}. Bitince sonuç buraya gelecek.`);return}
-  if(/FAILED|ERROR|CANCEL/.test(st)){j.status='failed';saveJob(j);jobEnd(j);postAgent(j.desk,`Kod işi Claude Code’a iletilemedi: ${j.label}. Claude Code oturumu kapalı olabilir.`,{url:'https://claude.ai/code/'+CODE_SESSION,label:'Claude Code’u aç'});return}
+  if(lr.session_id&&!said){said=true;mediaJobs[j.id].text='Claude Code oturumu başladı…'}
+  if(/FAILED|ERROR|CANCEL/.test(st)){j.status='failed';saveJob(j);jobEnd(j);postAgent(j.desk,`Kod işi başlatılamadı: ${j.label}. Tekrar dene ya da biraz sonra yeniden iste.`);return}
+  if(/SUCCEEDED/.test(st)||lr.finished_at){await sleep(20000);if(!msgs.some(m=>m.id===j.mid))postAgent(j.desk,`Kod işi bitti: ${j.label}. Sonuç mesajı gelmediyse sayfayı yenile.`);j.status='done';saveJob(j);jobEnd(j);return}
  }
  jobEnd(j);
 }
-MEDIA_TOOLS.push({name:'kod_yaz',description:'Kod yazdırır: işi Ajan Evi’yi kuran Claude Code oturumuna iletir; o oturum BeroA2906/Bero deposunda çalışır, değişiklikleri yeni bir dala push eder, bitince sonucu sohbete yazar (birkaç dakikadan uzun sürebilir). Kullanıcı kod, sayfa, uygulama, otomasyon ya da Ajan Evi’nin kendisinde değişiklik isterse kullan. istek: ne yapılacağının ayrıntılı ve tek başına anlaşılır tarifi.',
+MEDIA_TOOLS.push({name:'kod_yaz',description:'Kod yazdırır: buluttaki yeni bir Claude Code oturumu işi yapar; Ajan Evi sayfasını değiştirebilir, kodla video/görsel/dosya üretip sayfaya yükleyebilir; bitince sonuç (video dahil) bu sohbete gelir. Birkaç dakikadan uzun sürebilir. Kullanıcı kod, sayfa, uygulama, otomasyon ya da Ajan Evi’nin kendisinde değişiklik isterse kullan. istek: ne yapılacağının ayrıntılı ve tek başına anlaşılır tarifi.',
  inputSchema:{type:'object',properties:{baslik:{type:'string',maxLength:80},istek:{type:'string',maxLength:3000}},required:['baslik','istek']},
  execute:async({baslik,istek})=>{const mcp=await getMcp();if(!mcp)throw new Error('Claude Code bağlantısı bu görünümde yok');
   const slugT=String(baslik).toLowerCase().replace(/[ğ]/g,'g').replace(/[ü]/g,'u').replace(/[ş]/g,'s').replace(/[ıi̇]/g,'i').replace(/[ö]/g,'o').replace(/[ç]/g,'c').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30)||'is';
   const branch='claude/ajan-evi-'+slugT+'-'+Date.now().toString(36),mid=newId('m'),at=new Date(Date.now()+70000).toISOString().replace(/\.\d+Z$/,'Z');
-  const r=pl(await mcp.callTool(CCR,'create_trigger',{name:('Ajan Evi kod: '+baslik).slice(0,80),prompt:codePrompt(String(istek).slice(0,3000),branch,mid),initiation:'human_request',persistent_session_id:CODE_SESSION,run_once_at:at}));
+  const r=pl(await mcp.callTool(CCR,'create_trigger',{name:('Ajan Evi kod: '+baslik).slice(0,80),prompt:codePrompt(String(istek).slice(0,3000),branch,mid),initiation:'human_request',create_new_session_on_fire:true,run_once_at:at,environment_id:ENV,notifications:{push:false}}));
   const tid=findIn(r,/^(trigger_)?id$/i,/(trig_[\w-]+)/);if(!tid||!/^trig_/.test(tid))throw new Error('Claude Code görevi oluşturulamadı');
-  const j={id:newId('k'),kind:'code',ref:tid,label:String(baslik).slice(0,80),branch,desk:freeDesk('gelistirici'),status:'pending',at:Date.now()};saveJob(j);addEvent(`Geliştirici kod işine başladı: ${j.label}`);trackCode(j);
-  return{ok:true,dal:branch,not:'İş yaklaşık bir dakika içinde Claude Code’a iletilir; bitince sonuç sohbete gelir'}}});
+  const j={id:newId('k'),kind:'code',ref:tid,mid,label:String(baslik).slice(0,80),branch,desk:freeDesk('gelistirici'),status:'pending',at:Date.now()};saveJob(j);addEvent(`Geliştirici kod işine başladı: ${j.label}`);trackCode(j);
+  return{ok:true,dal:branch,not:'Claude Code yaklaşık bir dakika içinde başlar; bitince sonuç bu sohbete gelir'}}});
 TOOLS.push(MEDIA_TOOLS[MEDIA_TOOLS.length-1]);
 
 async function confirmPost(id,yes){
