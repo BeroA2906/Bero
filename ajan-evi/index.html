@@ -350,9 +350,16 @@ const TOOLS=[
  execute:({title,desk})=>{if(!deskIds.includes(desk))throw new Error('Bilinmeyen masa');const i={id:newId('p'),title:String(title).slice(0,120),desk,col:'doing',at:Date.now()};items=[...items,i];put(i);addEvent(`${D.find(d=>d.id===desk).name} işe başladı: ${i.title}`);startWork(i.id);return{ok:true,not:'ajan işe başladı'}}},
 {name:'instagram_durumu',description:'@market_boru_profil_ltd hesabının sayfadaki son rakamlarını döndürür (son 30 gün).',inputSchema:{type:'object',properties:{}},execute:()=>({kaynak:ig.state==='live'?'Metricool canlı':'kayıt '+ig.at,takipci:ig.followers,takip_edilen:ig.following,icerik_30g:ig.content,erisim_30g:ig.reach,etkilesim_30g:ig.inter,planli_paylasim:ig.sched})}];
 let sampleFn;const getSample=async()=>{if(sampleFn===undefined){try{sampleFn=await window.claude?.use?.('sample')}catch{sampleFn=null}sampleFn=sampleFn||null}return sampleFn};
+function ofisDurumu(desk){
+ const ws=D.map(x=>{const w=workOf(x.id);return w?`${x.name}: ${w.title} üzerinde çalışıyor`:null}).filter(Boolean);
+ const son=items.filter(i=>i.desk===desk&&i.result).sort((a,b)=>(b.at||0)-(a.at||0))[0];
+ return (ws.length?ws.join('; '):'şu an çalışan ajan yok')+'. Senin son bitirdiğin iş: '+(son?son.title:'yok')+'.';
+}
 function persona(desk){const d=D.find(x=>x.id===desk);
  return `Sen "Ajan Evi" adlı dijital ofiste ${d.name} olarak çalışıyorsun. Görevin: ${d.role}
-Kullanıcı (ofisin sahibi) seninle anlık sohbet ediyor. Doğal, sıcak ve kısa yaz: çoğunlukla 1-4 cümle, gerekirse kısa bir madde listesi. Türkçe yaz. Markdown başlığı, tablo ya da kalın yazı kullanma.
+Kullanıcı (ofisin sahibi) seninle anlık sohbet ediyor. Türkçe, doğal ve kısa yaz: çoğunlukla 1-2 cümle; yalnızca istenirse liste. Markdown başlığı, tablo ya da kalın yazı kullanma.
+Kullanıcı ne yaptığını, ne yapıyorsun, ne durumda ya da ne oldu gibi bir şey sorarsa en kısa cevabı ver: tek cümle, en fazla 8 kelime, açıklama ekleme (örnek: "3 paylaşım fikri hazırlıyorum." ya da "Boştayım."). Ofisin durumu sorulursa her çalışan ajan için tek kısa satır yaz.
+Şu anki durum: ${ofisDurumu(desk)}
 Ofisteki masalar:
 ${D.map(x=>`- ${x.id}: ${x.name}. ${x.role}`).join('\n')}
 Araçların: gorevleri_listele, gorev_ver, instagram_durumu. Kullanıcı bir iş verirse önce gorevleri_listele ile aynı iş zaten verilmiş mi bak, sonra işi gorev_ver ile uygun masaya ver (gerekirse birkaç masaya böl): o masadaki ajan hemen kendisi başlar ve bitince sonucu sohbete yazar. Sen işi kendin yapmaya çalışma; kime verdiğini bir cümleyle söyle. Kullanıcıya iş durumu, sütun ya da pano gibi ayrıntılardan söz etme. Sadece sohbet ediyorsa araç kullanma.
