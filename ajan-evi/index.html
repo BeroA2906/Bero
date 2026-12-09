@@ -133,6 +133,7 @@ input{flex:1 1 220px}
 @media(max-width:900px){.main,.stage{grid-template-columns:minmax(0,1fr)}.chat{height:min(80vh,640px)}}
 @media(max-width:720px){.lb{font-size:9.5px;padding:2px 6px}.lb.ag{flex-direction:column;gap:1px;border-radius:7px;padding:2px 6px}.lb.ag .jb{font-size:8.5px}.lb.ag .jb::before{content:''}.board{grid-template-columns:minmax(0,1fr)}.hint{display:none}.lb.rm{display:none}.stage .scene{height:clamp(440px,130vw,560px)}.bub{max-width:170px}}
 .vid{display:block;width:100%;max-width:260px;border-radius:10px;margin:8px 0;background:#000}
+textarea.pt,.cfm input{width:100%;box-sizing:border-box;font:inherit;font-size:13px;border:1px solid #d6dbe1;border-radius:8px;padding:6px 8px;margin:6px 0;background:#fff;color:#111}
 </style>
 </head>
 <body>
@@ -352,15 +353,19 @@ function chatHead(){
  $('csend').innerHTML=streaming?'■':'➤';$('csend').setAttribute('aria-label',streaming?'Durdur':'Gönder');
  $('cclr').textContent=clearArm?'Emin misin?':'Temizle';
 }
-function renderMsgs(){
+let msgsHeld=false;
+document.addEventListener('input',e=>{const t=e.target,id=t.dataset?.cdate||t.dataset?.ctext;if(!id)return;msgs=msgs.map(m=>m.id===id?{...m,post:{...m.post,...(t.dataset.cdate?{tarih:t.value.slice(0,16)}:{metin:t.value.slice(0,2200)})}}:m)});
+document.addEventListener('focusin',e=>{if(e.target.matches?.('.cfm input,.cfm textarea'))msgsHeld=true});
+document.addEventListener('focusout',e=>{if(e.target.matches?.('.cfm input,.cfm textarea')){msgsHeld=false;const id=e.target.dataset?.cdate||e.target.dataset?.ctext;const m=id&&msgs.find(x=>x.id===id);if(m)putMsg(m)}});
+function renderMsgs(){if(msgsHeld)return;
  const box=$('msgs'),near=box.scrollHeight-box.scrollTop-box.clientHeight<80;
  const L=msgs.slice().sort((a,b)=>a.at-b.at).slice(-80);
  let h=L.length?'':`<div class="hello"><p>Merhaba, ben ${esc(D.find(x=>x.id===talk).name)}. Bana ne istersen yazabilirsin.</p><div class="sugg">${SUG.map((s,i)=>`<button type="button" data-sug="${i}">${esc(s)}</button>`).join('')}</div></div>`;
  h+=L.map(m=>{const d=D.find(x=>x.id===m.desk);
   if(m.role==='event')return `<div class="ev">${esc(m.text)}</div>`;
-  if(m.role==='confirm'){const P=m.post||{};return `<div class="cfm"><b>Instagram paylaşımı planlansın mı?</b><div class="small2">${esc((P.tarih||'').replace('T',' '))} · ${esc(P.tur||'')}</div><div class="pt">${esc(P.metin||'')}</div><div class="small2">Medya: ${esc(P.medya_url||'')}</div>${m.state==='bekliyor'?`<div class="cb"><button type="button" data-ok="${esc(m.id)}" data-v="1">Onayla ve planla</button><button type="button" data-ok="${esc(m.id)}" data-v="0">Vazgeç</button></div>`:`<div class="small2">Durum: ${esc(m.state||'')}</div>`}</div>`}
+  if(m.role==='confirm'){const P=m.post||{};return `<div class="cfm"><b>Instagram paylaşımı planlansın mı?</b>${m.state==='bekliyor'?`<label class="small2">Tarih ve saat <input type="datetime-local" data-cdate="${esc(m.id)}" value="${esc((P.tarih||'').slice(0,16))}"></label> · ${esc(P.tur||'')}<textarea class="pt" data-ctext="${esc(m.id)}" rows="6">${esc(P.metin||'')}</textarea>`:`<div class="small2">${esc((P.tarih||'').replace('T',' '))} · ${esc(P.tur||'')}</div><div class="pt">${esc(P.metin||'')}</div>`}<div class="small2">Medya: ${esc(P.video?P.video.replace('videos/','')+' (onaylayınca Drive’a yüklenir)':(P.medya_url||''))}</div>${m.state==='bekliyor'?`<div class="cb"><button type="button" data-ok="${esc(m.id)}" data-v="1">Onayla ve planla</button><button type="button" data-ok="${esc(m.id)}" data-v="0">Vazgeç</button></div>`:`<div class="small2">Durum: ${esc(m.state||'')}</div>`}</div>`}
   if(m.role==='user')return `<div class="m u">${esc(m.text)}<span class="t">${esc(hm(m.at))}</span></div>`;
-  return `<div class="m a"><span class="n" style="color:${d?d.shirt:'#9aa7b3'}">${esc(d?d.name:'')}</span>${esc(m.text)}${m.video&&/^videos\/[\w.-]+\.mp4$/.test(m.video)?`<video class="vid" src="${esc(m.video)}" controls playsinline preload="metadata"></video>`:''}${m.link&&/^https:\/\//.test(m.link.url||'')?`<a class="lk" href="${esc(m.link.url)}">${esc(m.link.label||'Aç')}</a>`:''}<span class="t">${esc(hm(m.at))}${m.err?' · yanıt tamamlanamadı':''}</span></div>`}).join('');
+  return `<div class="m a"><span class="n" style="color:${d?d.shirt:'#9aa7b3'}">${esc(d?d.name:'')}</span>${esc(m.text)}${m.video&&/^videos\/[\w.-]+\.mp4$/.test(m.video)?`<video class="vid" src="${esc(m.video)}" controls playsinline preload="metadata"></video>${msgs.some(c=>c.role==='confirm'&&c.post?.video===m.video)?'':`<button type="button" class="lk" data-plan="${esc(m.id)}">Instagram planlamasına ekle</button>`}`:''}${m.link&&/^https:\/\//.test(m.link.url||'')?`<a class="lk" href="${esc(m.link.url)}">${esc(m.link.label||'Aç')}</a>`:''}<span class="t">${esc(hm(m.at))}${m.err?' · yanıt tamamlanamadı':''}</span></div>`}).join('');
  if(streaming){const d=D.find(x=>x.id===streaming.desk);h+=`<div class="m a" id="live"><span class="n" style="color:${d.shirt}">${esc(d.name)}</span><span id="livet">${streaming.text?esc(streaming.text):'<span class="typing"><i></i><i></i><i></i></span>'}</span></div>`}
  box.innerHTML=h;if(near||streaming)box.scrollTop=box.scrollHeight;
 }
@@ -431,7 +436,7 @@ try{msgs=JSON.parse(localStorage.getItem('ajanevi-chat')||'[]')}catch{msgs=[]}
 /* ---------- workers: agents do their tasks ---------- */
 const MAXW=6,tries={};let armed=false;
 let pendingMedia=[];
-function resume(){if(!armed)return;for(const j of pendingMedia.splice(0)){if(!mediaJobs[j.id])(j.kind==='video'?trackVideo:j.kind==='code'?trackCode:trackImage)(j)}for(const i of items)if(D.some(d=>d.id===i.desk)&&i.col!=='done'&&!i.result&&!running[i.id]&&!queue.includes(i.id)&&(tries[i.id]||0)<3)startWork(i.id)}
+function resume(){if(!armed)return;autoPropose();for(const j of pendingMedia.splice(0)){if(!mediaJobs[j.id])(j.kind==='video'?trackVideo:j.kind==='code'?trackCode:trackImage)(j)}for(const i of items)if(D.some(d=>d.id===i.desk)&&i.col!=='done'&&!i.result&&!running[i.id]&&!queue.includes(i.id)&&(tries[i.id]||0)<3)startWork(i.id)}
 const arm=()=>{if(armed)return;armed=true;resume()};document.addEventListener('pointerdown',arm);document.addEventListener('keydown',arm);
 function startWork(id){if(running[id]||queue.includes(id))return;queue.push(id);render();setTimeout(pump,0);backup(id)}
 const BG_ENV='env_01GCsZB23N7T3m9zsebBCGJT',BG_SLUG='6dfc50f9-ef32-4f4a-abc1-5d44212e4fa5';
@@ -545,7 +550,7 @@ Ajan Evi bir claude.ai artifact'ı: slug "${SLUG}". Kullanıcı Claude uygulamas
 - Sayfada değişiklik isteniyorsa: read_artifact ile güncel index.html'i al, düzenle, Playwright ile tarayıcıda hatasız açıldığını dene, publish_files ile (slug ve base_version vererek, mode patch) yayınla. Mevcut işlevleri bozma.
 - Video, görsel ya da dosya isteniyorsa: dosyayı üret, kontrol et (birkaç kare çıkarıp bak), publish_files ile mode patch olarak "videos/<kısa-ad>.mp4" (görselse "files/<ad>.png") yoluna yükle. index.html'e dokunma.
 - Ayrıca, yapabiliyorsan BeroA2906/Bero deposunu klonla ve değişikliği ${branch} dalına push et; push edilemezse bunu sorun etme, devam et.
-- Bitince sonucu sohbete yaz: db_write (ya da ArtifactData) ile slug "${SLUG}", path "sohbet/${mid}", data {"id":"${mid}","role":"assistant","desk":"gelistirici","text":"<Türkçe, en fazla 3 kısa cümle: ne yapıldı>","at":<şu anki zaman ms>}; video yüklediysen data'ya "video":"videos/<kısa-ad>.mp4" alanını da ekle.
+- Bitince sonucu sohbete yaz: db_write (ya da ArtifactData) ile slug "${SLUG}", path "sohbet/${mid}", data {"id":"${mid}","role":"assistant","desk":"gelistirici","text":"<Türkçe, en fazla 3 kısa cümle: ne yapıldı>","at":<şu anki zaman ms>}; video yüklediysen data'ya "video":"videos/<kısa-ad>.mp4" alanını da ekle. Videoyu 15 MB altında tut (Instagram için H.264, yuv420p, faststart); sayfa video gelince patrona Instagram planlama onay kartı açar.
 Ajan Evi ve o depo dışında hiçbir şeyi değiştirme; hiçbir şeyi Instagram'a ya da başka bir yere paylaşma; kimseye mesaj gönderme. Kullanıcıya soru sorma, en makul yorumu seç.`}
 async function trackCode(j){
  const mcp=await getMcp();if(!mcp)return;jobStart(j);mediaJobs[j.id].text='Claude Code çalışıyor…';const t0=Date.now();let said=false;
@@ -571,12 +576,40 @@ MEDIA_TOOLS.push({name:'kod_yaz',description:'Kod yazdırır: buluttaki yeni bir
   return{ok:true,dal:branch,not:'Claude Code yaklaşık bir dakika içinde başlar; bitince sonuç bu sohbete gelir'}}});
 TOOLS.push(MEDIA_TOOLS[MEDIA_TOOLS.length-1]);
 
+const GD='Google Drive',DRIVE_DIR='1uyBkgXJVW0UHtZoO40ma5sQQ-wVen99z';
+async function uploadVideo(mcp,path){
+ const buf=await (await fetch(path)).arrayBuffer();if(buf.byteLength>40e6)throw new Error('video çok büyük');
+ const b=new Uint8Array(buf);let bin='';for(let i=0;i<b.length;i+=0x8000)bin+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));
+ const name='market-boru-'+path.replace(/^videos\//,'').replace(/\.mp4$/,'')+'-'+new Date().toISOString().slice(0,10)+'.mp4';
+ const r=pl(await mcp.callTool(GD,'create_file',{title:name,parentId:DRIVE_DIR,base64Content:btoa(bin),contentMimeType:'video/mp4',disableConversionToGoogleType:true}));
+ const fid=findIn(r,/^id$/i,/"id"\s*:\s*"([\w-]{10,})"/);if(!fid)throw new Error('Drive dosya numarası dönmedi');
+ const sh=pl(await mcp.callTool(GD,'share_file',{fileId:fid,role:'reader',permissionId:'anyoneWithLink'}));
+ return findIn(sh,/^shareableLink$/i,/(https:\/\/drive\.google\.com\/[^\s"]+)/)||('https://drive.google.com/file/d/'+fid+'/view')}
+function nextSlot(){const taken=new Set((ig.posts||[]).map(x=>new Date(x.t).toLocaleDateString('sv-SE',{timeZone:'Europe/Istanbul'})));
+ for(let k=1;k<30;k++){const d=new Date(Date.now()+k*864e5).toLocaleDateString('sv-SE',{timeZone:'Europe/Istanbul'});if(!taken.has(d))return d+'T13:00'}
+ return new Date(Date.now()+864e5).toLocaleDateString('sv-SE',{timeZone:'Europe/Istanbul'})+'T13:00'}
+const proposing=new Set();
+async function proposePost(m){if(!m?.video||proposing.has(m.video)||msgs.some(c=>c.role==='confirm'&&c.post?.video===m.video))return;proposing.add(m.video);
+ let metin='';const smp=await getSample().catch(()=>null);
+ if(smp){try{const o=await smp(`Market Sac Boru Profil (Bornova / İzmir; sac, boru, profil ve yangın tesisatı malzemeleri; Unival Ege Bölgesi ana bayii) için Instagram Reels açıklaması yaz. Video: «${String(m.text||'').slice(0,400)}». Kurallar: Türkçe, emoji yok, ilk satır kısa ve merak uyandıran bir cümle, ardından 3-5 kısa madde (her biri "- " ile), sonra "Market Sac Boru Profil" tanıtım satırı, "Bornova / İzmir", en sonda 6-9 ilgili hashtag. Fiyat, stok ya da doğrulanmamış teknik iddia yazma. Sadece açıklama metnini döndür.`,{cache:false});metin=String(o.text||'').trim().slice(0,2200)}catch{}}
+ if(!metin)metin='Sac nasıl üretilir?\n\nMarket Sac Boru Profil\nBornova / İzmir\n\n#sac #çelik #marketboru #izmir';
+ const c={id:newId('c'),role:'confirm',desk:'instagram',at:Date.now(),state:'bekliyor',post:{metin,medya_url:'',video:m.video,tarih:nextSlot(),tur:'REEL'}};
+ msgs=[...msgs,c];putMsg(c);renderMsgs();proposing.delete(m.video)}
+function autoPropose(){if(!armed)return;let seen={};try{seen=JSON.parse(localStorage.getItem('ajanevi-proposed')||'{}')}catch{}
+ for(const m of msgs)if(m.video&&m.role==='assistant'&&Date.now()-m.at<24*3600e3&&!seen[m.video]&&!msgs.some(c=>c.role==='confirm'&&c.post?.video===m.video)){seen[m.video]=1;proposePost(m)}
+ try{localStorage.setItem('ajanevi-proposed',JSON.stringify(seen))}catch{}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-plan]');if(b){const m=msgs.find(x=>x.id===b.dataset.plan);if(m){b.disabled=true;b.textContent='Açıklama hazırlanıyor…';proposePost(m)}}});
 async function confirmPost(id,yes){
  const c=msgs.find(m=>m.id===id);if(!c||c.state!=='bekliyor')return;
  const upd=st=>{const n={...c,state:st};msgs=msgs.map(m=>m.id===id?n:m);putMsg(n);renderMsgs();return n};
  if(!yes){upd('vazgeçildi');return}
+ const dIn=document.querySelector(`[data-cdate="${CSS.escape(id)}"]`),tIn=document.querySelector(`[data-ctext="${CSS.escape(id)}"]`);
+ const P={...c.post};if(dIn&&dIn.value)P.tarih=dIn.value.slice(0,16);if(tIn)P.metin=tIn.value.slice(0,2200);
+ if(!(Date.parse(P.tarih+':00+03:00')>Date.now()+5*60000)){postAgent('instagram','Bu tarih geçmişte kalıyor; ileri bir tarih seç.');return}
+ {const n={...c,post:P};msgs=msgs.map(m=>m.id===id?n:m);Object.assign(c,n)}
  upd('gönderiliyor');const mcp=await getMcp();if(!mcp){upd('bekliyor');addEvent('Metricool bağlantısı bu görünümde yok.');return}
- const P=c.post,info={providers:[{network:'instagram'}],text:P.metin,media:[P.medya_url],publicationDate:{dateTime:P.tarih+':00',timezone:'Europe/Istanbul'},autoPublish:true,draft:false,instagramData:{type:P.tur}};
+ if(P.video&&!P.medya_url){try{P.medya_url=await uploadVideo(mcp,P.video);const n={...c,post:P};msgs=msgs.map(m=>m.id===id?n:m);Object.assign(c,n);putMsg(n)}catch(e){upd('bekliyor');postAgent('instagram','Video Drive’a yüklenemedi: '+String(e?.message||e).slice(0,160));return}}
+ const info={providers:[{network:'instagram'}],text:P.metin,media:[P.medya_url],publicationDate:{dateTime:P.tarih+':00',timezone:'Europe/Istanbul'},autoPublish:true,draft:false,instagramData:{type:P.tur,showReelOnFeed:true,isAiGenerated:!!P.video}};
  try{const r=pl(await mcp.callTool(MC,'createScheduledPost',{blogId:BRAND,date:P.tarih+':00+03:00',info:JSON.stringify(info)}));upd('planlandı');
   const u=httpsIn(r,/metricool/i);postAgent('instagram',`Paylaşım planlandı: ${P.tarih.replace('T',' ')}.`,u?{url:u,label:'Metricool’da aç'}:null)}
  catch(e){upd('bekliyor');postAgent('instagram','Paylaşım planlanamadı: '+(e?.message||'bilinmeyen hata').slice(0,200))}
@@ -600,7 +633,7 @@ items=local();render();
  if(!d)return;
  db=d;const to=setTimeout(()=>{},10000);
  db.collection('medya').get().then(s=>{pendingMedia=s.docs.map(x=>({...x.data(),id:x.id})).filter(j=>j.status==='pending'&&Date.now()-j.at<(j.kind==='code'?3:6)*3600000);resume()}).catch(()=>{});
- db.collection('sohbet').onSnapshot(s=>{const got=s.docs.map(x=>({...x.data(),id:x.id})),ids=new Set(got.map(m=>m.id));msgs=[...got,...msgs.filter(m=>!ids.has(m.id)&&Date.now()-m.at<15000)];renderMsgs()},()=>{});
+ db.collection('sohbet').onSnapshot(s=>{const got=s.docs.map(x=>({...x.data(),id:x.id})),ids=new Set(got.map(m=>m.id));msgs=[...got,...msgs.filter(m=>!ids.has(m.id)&&Date.now()-m.at<15000)];renderMsgs();autoPropose()},()=>{});
  db.collection('projects').onSnapshot(s=>{clearTimeout(to);items=s.docs.map(x=>({...x.data(),id:x.id}));render();resume()},
   ()=>{clearTimeout(to)});
 })();
