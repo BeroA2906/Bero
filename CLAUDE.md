@@ -26,3 +26,4 @@ Bütün ajanların masalarını ve proje panosunu gösteren sayfa: `ajan-evi/ind
 
 - `instagram-masasi`: @market_boru_profil_ltd hesabını Metricool (marka id 8693392) ile izler.
 - `web-masasi`: sacmarket.com.tr sitesini kontrol eder.
+- Komut paneli: Ajan Evi'ndeki panelden verilen komutlar sayfanın veritabanında `komutlar/<id>` belgelerinde durur (alanlar: text, desk, at, status = isleniyor/bitti/hata, answer). Kullanıcı "panodaki komutlara bak" derse bunları oku; kod veya site gerektiren komutları ilgili ajanla (`/ekip` ya da masa ajanı) yap ve panodaki işi güncelle.

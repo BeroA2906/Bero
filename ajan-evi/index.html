@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ajan Evi</title>
-<meta name="claude:search" content="Ajan Evi, yapay zekâ ajanlarının masalarında çalıştığı izometrik 3B bir dijital ofis. Odalar departmanlara ayrılmış; çalışan ajanın altı yeşil parlar ve üstünde ne yaptığını söyleyen bir konuşma balonu çıkar. Bir odaya ya da ajana tıklayınca kamera yaklaşır ve ajanın görevi, durumu ve işleri açılır; altta Yapılacak, Yapılıyor ve Bitti sütunlu bir proje panosu vardır. Sanal ofis, ajan karargâhı, kanban.">
+<meta name="claude:search" content="Ajan Evi, yapay zekâ ajanlarının masalarında çalıştığı izometrik 3B bir dijital ofis. Odalar departmanlara ayrılmış; çalışan ajanın altı yeşil parlar ve üstünde ne yaptığını söyleyen bir konuşma balonu çıkar. Bir odaya ya da ajana tıklayınca kamera yaklaşır ve ajanın görevi, durumu ve işleri açılır. Komut panelinden yazılan komutu yönetici masalara böler ve panoya yazar; altta Yapılacak, Yapılıyor ve Bitti sütunlu bir proje panosu vardır. Sanal ofis, ajan karargâhı, kanban.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -78,7 +78,25 @@ input{flex:1 1 220px}
 .btn{font:600 16px Inter,sans-serif;padding:10px 18px;border-radius:6px;border:0;background:var(--acc);color:#fff;min-height:44px;cursor:pointer}
 .btn:focus-visible{outline:3px solid var(--ink)}
 .empty{color:var(--mut);font-size:14px}
-@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.cmd{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;margin-top:16px;background:#141b22;color:#eef2f5;border-radius:12px;padding:20px}
+.cmd h2{color:#fff}
+.cmd .small{color:#9aa7b3}
+.cmd textarea{width:100%;font:16px/1.45 Inter,sans-serif;padding:12px;border-radius:8px;border:1px solid #2f3c48;background:#0b1015;color:#fff;resize:vertical;min-height:96px;margin-top:10px}
+.cmd textarea:focus-visible,.cmd select:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.cmd select{background:#0b1015;color:#fff;border-color:#2f3c48;flex:1 1 0;min-width:150px}
+.crow{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pre{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.pre button{font:500 14px Inter,sans-serif;padding:8px 12px;border-radius:99px;border:1px solid #2f3c48;background:transparent;color:#cfd8e0;cursor:pointer;min-height:40px;text-align:start}
+.pre button:hover{border-color:var(--acc);color:#fff}
+#log{max-height:360px;overflow:auto;margin-top:8px}
+.le{border-top:1px solid #26323d;padding:12px 0}
+.le .m{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:#8d9aa6}
+.le .q{font-weight:600;margin:4px 0;overflow-wrap:anywhere}
+.le .a{white-space:pre-wrap;color:#cfd8e0;font-size:15px;overflow-wrap:anywhere}
+.le .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.le .acts button,.le .acts a{font:500 13px Inter,sans-serif;padding:6px 10px;border-radius:6px;border:1px solid #2f3c48;background:transparent;color:#cfd8e0;cursor:pointer;text-decoration:none;min-height:34px;display:inline-flex;align-items:center}
+.st-run{color:#86efac}.st-err{color:#fca5a5}
+@media(max-width:900px){.main,.cmd{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:720px){.board{grid-template-columns:minmax(0,1fr)}.hint{display:none}.lb.rm{display:none}.scene{height:clamp(380px,105vw,520px)}.bub{max-width:170px}}
 </style>
 </head>
@@ -96,6 +114,21 @@ input{flex:1 1 220px}
 <div class="ctl"><button id="zo" aria-label="Uzaklaş">−</button><button id="zi" aria-label="Yakınlaş">+</button><button class="w" id="home">Tüm ofis</button></div>
 </section>
 <nav class="rooms" id="rooms" aria-label="Odalar"></nav>
+
+<section class="cmd" aria-label="Komut paneli">
+<div>
+<h2>Komut paneli</h2>
+<p class="small">Komutunu yaz, masayı seç. Yönetici işi masalara böler, panoya yazar; ilgili ajanlar ofiste çalışmaya başlar.</p>
+<form id="cf">
+<label for="ct" hidden>Komut</label>
+<textarea id="ct" maxlength="600" placeholder="ör. Bu hafta için 3 Instagram paylaşımı planla, web sitesinin iletişim bilgilerini de kontrol ettir" required></textarea>
+<div class="crow"><label for="cd" hidden>Masa</label><select id="cd"></select><button class="btn" type="submit" id="cs">Gönder</button></div>
+<div class="pre" id="pre"></div>
+<p class="small" style="margin:10px 0 0">Sayfa kod yazamaz, siteye ya da Instagram’a bir şey göndermez; o işler için komutu Claude Code’da çalıştır.</p>
+</form>
+</div>
+<div><h3 style="color:#fff">Komut geçmişi</h3><div id="log"></div></div>
+</section>
 
 <section class="main">
 <aside class="panel" id="det" aria-live="polite"></aside>
@@ -135,7 +168,7 @@ const D=[
 const COLS=[['todo','Yapılacak'],['doing','Yapılıyor'],['done','Bitti']];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
-let sel='yonetici',selRoom=null,items=[],db=null;
+let sel='yonetici',selRoom=null,items=[],db=null,busy=null,cmds=[];const live={};
 const ig={state:'snap',at:'9 Aralık 2026',followers:2,following:3,content:0,reach:0,inter:0,gained:0,lost:0,sched:null,err:''};
 const web={msg:'9 Aralık 2026 kontrolü: alan adı çözümlenemedi (sunucu bulunamadı). Adres doğruysa siteye bu ortamdan erişime izin verilmesi gerekebilir.'};
 const fmt=n=>n==null?'–':Number(n).toLocaleString('tr-TR');
@@ -147,6 +180,7 @@ function deskStatus(d){
  const n=doing(d.id).length;return n?['run',n+' iş sürüyor']:['','Boşta'];
 }
 function bubble(d){
+ if(busy&&busy.desk===d.id)return 'Komut alındı: '+busy.text.slice(0,60)+(busy.text.length>60?'…':'');
  const w=doing(d.id);if(w.length)return w[0].title+' üzerinde çalışıyor';
  if(d.id!==sel)return null;
  if(d.id==='instagram')return 'Takipçi '+fmt(ig.followers)+', son 30 günde '+fmt(ig.content)+' içerik';
@@ -177,7 +211,7 @@ function board(){
  return `<div class="col"><h3>${n}<span>${L.length}</span></h3>${L.length?L.map(i=>{const d=D.find(x=>x.id===i.desk);return `<div class="item"><div class="tt">${esc(i.title)}</div><div class="row"><span class="tag">${esc(d?d.name:'Masa yok')}</span><span class="sp"></span>${ci>0?`<button class="ib" data-mv="${esc(i.id)}" data-to="${COLS[ci-1][0]}" aria-label="Geri al">←</button>`:''}${ci<2?`<button class="ib" data-mv="${esc(i.id)}" data-to="${COLS[ci+1][0]}" aria-label="İleri taşı">→</button>`:''}<button class="ib" data-del="${esc(i.id)}" aria-label="Sil">×</button></div></div>`}).join(''):'<p class="empty">Boş</p>'}</div>`}).join('');
 }
 let labelsDirty=true;
-function render(){chips();detail();board();labelsDirty=true}
+function render(){chips();detail();board();renderLog();labelsDirty=true}
 $('nd').innerHTML=D.map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join('');
 
 /* ---------- 3D scene ---------- */
@@ -276,6 +310,53 @@ $('zi').onclick=()=>{cam.goal={tx:cam.tx,tz:cam.tz,zoom:Math.min(4,cam.zoom*1.3)
 $('zo').onclick=()=>{cam.goal={tx:cam.tx,tz:cam.tz,zoom:Math.max(0.6,cam.zoom/1.3)}};
 $('home').onclick=()=>{focus(null);render()};
 
+/* ---------- command panel ---------- */
+const PRE=['Instagram hesabının son durumunu özetle ve bu hafta için 3 paylaşım fikri ekle','Web sitesi için kontrol listesi hazırla ve web masasına ver','Yeni ürün sayfası için yazılım ekibine iş planı çıkar'];
+$('cd').innerHTML=`<option value="yonetici">Yönetici dağıtsın</option>`+D.filter(d=>d.id!=='yonetici').map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join('');
+$('pre').innerHTML=PRE.map((t,i)=>`<button type="button" data-pre="${i}">${esc(t)}</button>`).join('');
+const tm=t=>new Date(t).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+function renderLog(){
+ const L=cmds.slice().sort((a,b)=>b.at-a.at).slice(0,30);
+ $('log').innerHTML=L.length?L.map(c=>{const d=D.find(x=>x.id===c.desk),a=live[c.id]??c.answer??'',st=c.status==='isleniyor'?'<span class="st-run">işleniyor…</span>':c.status==='hata'?'<span class="st-err">yanıt alınamadı</span>':'';
+ return `<div class="le"><div class="m"><span>${esc(tm(c.at))}</span><span>${esc(d?d.name:'')}</span>${st}</div><div class="q">${esc(c.text)}</div>${a?`<div class="a">${esc(a)}</div>`:''}<div class="acts"><button type="button" data-cc="${esc(c.id)}">Claude Code komutunu kopyala</button><a href="https://claude.ai/code">Claude Code’u aç</a></div></div>`}).join(''):'<p class="small">Henüz komut yok. İlk komutunu ver.</p>';
+}
+async function putCmd(c){if(db){try{await db.collection('komutlar').doc(c.id).set(c)}catch{}}else{try{localStorage.setItem('ajanevi-cmds',JSON.stringify(cmds.slice(-30)))}catch{}}}
+const deskIds=D.map(d=>d.id);
+const TOOLS=[
+{name:'gorevleri_listele',description:'Proje panosundaki tüm işleri döndürür (id, başlık, masa, sütun).',inputSchema:{type:'object',properties:{}},execute:()=>items.map(i=>({id:i.id,title:i.title,desk:i.desk,col:i.col}))},
+{name:'gorev_ekle',description:'Panoya yeni iş ekler. col: todo (yapılacak), doing (yapılıyor), done (bitti).',inputSchema:{type:'object',properties:{title:{type:'string',maxLength:120},desk:{type:'string',enum:deskIds},col:{type:'string',enum:['todo','doing','done']}},required:['title','desk','col']},
+ execute:({title,desk,col})=>{if(!deskIds.includes(desk))throw new Error('Bilinmeyen masa');const i={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:String(title).slice(0,120),desk,col:['todo','doing','done'].includes(col)?col:'todo',at:Date.now()};items=[...items,i];render();put(i);return{id:i.id}}},
+{name:'gorev_tasi',description:'Bir işi başka sütuna taşır.',inputSchema:{type:'object',properties:{id:{type:'string'},col:{type:'string',enum:['todo','doing','done']}},required:['id','col']},
+ execute:({id,col})=>{const i=items.find(x=>x.id===id);if(!i)throw new Error('İş bulunamadı');const n={...i,col,at:Date.now()};items=items.map(x=>x.id===id?n:x);render();put(n);return{ok:true}}},
+{name:'instagram_durumu',description:'@market_boru_profil_ltd hesabının sayfadaki son rakamlarını döndürür (son 30 gün).',inputSchema:{type:'object',properties:{}},execute:()=>({kaynak:ig.state==='live'?'Metricool canlı':'kayıt '+ig.at,takipci:ig.followers,takip_edilen:ig.following,icerik_30g:ig.content,erisim_30g:ig.reach,etkilesim_30g:ig.inter,planli_paylasim:ig.sched})}];
+let sampleFn;const getSample=async()=>{if(sampleFn===undefined){try{sampleFn=await window.claude?.use?.('sample')}catch{sampleFn=null}sampleFn=sampleFn||null}return sampleFn};
+function prompt(text,desk){const t=D.find(d=>d.id===desk);
+ return `Sen "Ajan Evi" adlı dijital ofisin yöneticisisin. Kullanıcı Türkçe bir komut verdi.
+Masalar:
+${D.map(d=>`- ${d.id}: ${d.name}. ${d.role}`).join('\n')}
+
+Yapabildiklerin yalnızca şunlar: panodaki işleri okumak (gorevleri_listele), panoya iş eklemek (gorev_ekle), işleri sütunlar arasında taşımak (gorev_tasi) ve Instagram rakamlarını okumak (instagram_durumu). Kod yazamaz, web sitesine erişemez, Instagram'a paylaşım yapamazsın. Böyle işler için ilgili masaya iş ekle ve kullanıcıya bunun Claude Code'da yapılacağını söyle.
+Önce panoyu listele, aynı işi iki kez ekleme. Komutu uygun masalara böl: hemen başlanacak işi "doing", sonraki adımları "todo" olarak ekle. İş başlıkları kısa ve somut olsun (en fazla 80 karakter).
+Komutun gönderildiği masa: ${t.name}${desk==='yonetici'?' (işi masalara sen dağıt)':' (işleri öncelikle bu masaya ver)'}.
+Yanıtın Türkçe ve kısa olsun: ne yaptığın (eklediğin ya da taşıdığın işler, masalarıyla) ve kullanıcının atacağı bir sonraki adım. Rakam uydurma; Instagram için yalnızca instagram_durumu'nun verdiğini kullan. Markdown başlığı ya da tablo kullanma.
+
+Komut: «${text}»`}
+$('cf').addEventListener('submit',async e=>{e.preventDefault();const text=$('ct').value.trim(),desk=$('cd').value;if(!text||busy)return;
+ const c={id:'k'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),text:text.slice(0,600),desk,at:Date.now(),status:'isleniyor',answer:''};
+ cmds=[...cmds,c];busy={desk,text:c.text};$('ct').value='';$('cs').disabled=true;$('cs').textContent='İşleniyor…';sel=desk;focus(D.find(d=>d.id===desk).room);render();putCmd(c);
+ const fin=(status,answer)=>{delete live[c.id];const n={...c,status,answer};cmds=cmds.map(x=>x.id===c.id?n:x);busy=null;$('cs').disabled=false;$('cs').textContent='Gönder';if(desk==='yonetici')focus(null);render();putCmd(n)};
+ const smp=await getSample();
+ if(!smp){fin('bitti','Claude bağlantısı bu görünümde yok. Komut kaydedildi; Claude Code’da çalıştırmak için komutu kopyala.');return}
+ try{const r=await smp(prompt(c.text,desk),{tools:TOOLS,cache:false,onText:({text})=>{live[c.id]=text;renderLog()}});fin('bitti',r.text)}
+ catch(err){fin('hata',err?.code==='rate_limited'?'Çok sık komut gönderildi, biraz bekleyip tekrar dene.':err?.code==='not_granted'?'Claude’a erişim izni verilmedi. Komut kaydedildi.':(err?.text||'Yanıt alınamadı, tekrar dene.'))}
+});
+document.addEventListener('click',async e=>{
+ const p=e.target.closest('[data-pre]');if(p){$('ct').value=PRE[+p.dataset.pre];$('ct').focus();return}
+ const b=e.target.closest('[data-cc]');if(b){const c=cmds.find(x=>x.id===b.dataset.cc);if(!c)return;const d=D.find(x=>x.id===c.desk);
+  const txt=c.desk==='yonetici'?`/ekip ${c.text}`:`${d.call} ${c.text}`;try{await navigator.clipboard.writeText(txt);b.textContent='Kopyalandı'}catch{b.textContent=txt}}
+});
+try{cmds=JSON.parse(localStorage.getItem('ajanevi-cmds')||'[]').map(c=>c.status==='isleniyor'?{...c,status:'hata'}:c)}catch{cmds=[]}
+
 /* ---------- storage ---------- */
 const LK='ajanevi-projects';
 function local(){try{return JSON.parse(localStorage.getItem(LK)||'[]')}catch{return[]}}
@@ -296,6 +377,7 @@ $('store').textContent='Bu tarayıcıda kayıtlı. Ortak kayıt bağlanıyor…'
  let d=null;try{d=await window.claude?.use?.('db')}catch{}
  if(!d){$('store').textContent='İşler yalnızca bu tarayıcıda saklanıyor.';return}
  db=d;const to=setTimeout(()=>{$('store').textContent='Ortak kayıt yanıt vermedi; sayfayı sonra yenile.'},10000);
+ db.collection('komutlar').onSnapshot(s=>{cmds=s.docs.map(x=>({...x.data(),id:x.id})).map(c=>c.status==='isleniyor'&&!(c.id in live)&&!(busy&&Date.now()-c.at<120000)?{...c,status:'hata'}:c);renderLog()},()=>{});
  db.collection('projects').onSnapshot(s=>{clearTimeout(to);items=s.docs.map(x=>({...x.data(),id:x.id}));$('store').textContent='İşler ortak kayıtta; Claude da okuyabilir.';render()},
   ()=>{clearTimeout(to);$('store').textContent='Ortak kayıt okunamadı; işler bu tarayıcıda.'});
 })();
