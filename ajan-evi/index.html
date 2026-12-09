@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ajan Evi</title>
-<meta name="claude:search" content="Ajan Evi, yapay zekâ ajanlarının masalarında çalıştığı izometrik 3B bir dijital ofis. Odalar departmanlara ayrılmış; çalışan ajanın altı yeşil parlar ve üstünde ne yaptığını söyleyen bir konuşma balonu çıkar. Her ajanın altında adı ve ne iş yaptığı yazar; sohbette verilen iş otomatik olarak ilgili ajana gider, ajan hemen çalışır, ne yazdığı balonunda görünür ve sonuç sohbete gelir. Bir odaya ya da ajana tıklayınca ajanın görevi, durumu ve işleri açılır. Sohbetten video, görsel ve planlı paylaşım da istenebilir. Yanındaki sohbet panelinden yöneticiyle ya da herhangi bir ajanla anlık yazışılır; istenen işler panoya eklenir; altta son işlerin sonuçları listelenir. Sanal ofis, ajan karargâhı, kanban.">
+<meta name="claude:search" content="Ajan Evi, yapay zekâ ajanlarının masalarında çalıştığı izometrik 3B bir dijital ofis. Odalar departmanlara ayrılmış; çalışan ajanın altı yeşil parlar ve üstünde ne yaptığını söyleyen bir konuşma balonu çıkar. Her ajanın altında adı ve ne iş yaptığı yazar; sohbette verilen iş otomatik olarak ilgili ajana gider, ajan hemen çalışır, ne yazdığı balonunda görünür ve sonuç sohbete gelir. Bir odaya ya da ajana tıklayınca ajanın görevi, durumu ve işleri açılır. Sohbetten video, görsel, planlı paylaşım ve kod işi de istenebilir. Yanındaki sohbet panelinden yöneticiyle ya da herhangi bir ajanla anlık yazışılır; istenen işler panoya eklenir; altta son işlerin sonuçları listelenir. Sanal ofis, ajan karargâhı, kanban.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -371,8 +371,8 @@ Kullanıcı ne yaptığını, ne yapıyorsun, ne durumda ya da ne oldu gibi bir 
 Şu anki durum: ${ofisDurumu(desk)}
 Ofisteki masalar:
 ${D.map(x=>`- ${x.id}: ${x.name}. ${x.role}`).join('\n')}
-Araçların: gorevleri_listele, gorev_ver, instagram_durumu, video_yap (HeyGen ile video), gorsel_yap (Canva ile görsel), en_iyi_paylasim_saati ve paylasim_planla (Metricool; kullanıcı onay kartıyla onaylar). Kullanıcı video ya da görsel isterse sormadan hemen video_yap ya da gorsel_yap kullan; tarifini firmanın alanına (boru, profil, sac) uygun ve ayrıntılı yaz, Instagram için videoyu dikey 9:16 kısa reels olarak iste. Bitince sohbete bağlantı geleceğini tek cümleyle söyle. Kullanıcı bir iş verirse önce gorevleri_listele ile aynı iş zaten verilmiş mi bak, sonra işi gorev_ver ile uygun masaya ver (gerekirse birkaç masaya böl): o masadaki ajan hemen kendisi başlar ve bitince sonucu sohbete yazar. Sen işi kendin yapmaya çalışma; kime verdiğini bir cümleyle söyle. Kullanıcıya iş durumu, sütun ya da pano gibi ayrıntılardan söz etme. Sadece sohbet ediyorsa araç kullanma.
-Kod yazamazsın; Instagram'a doğrudan paylaşım yapamazsın, sadece paylasim_planla ile kullanıcının onayına sunarsın. Bunların dışında bir şey istenirse bir şey istenirse işi yine ilgili masaya ver; ajan yapabildiği kısmı yapar ve kalanın Claude Code'da yapılacağını söyler. Rakam uydurma; Instagram ve site için yalnızca araçların verdiğini kullan.`}
+Araçların: gorevleri_listele, gorev_ver, instagram_durumu, video_yap (HeyGen ile video), gorsel_yap (Canva ile görsel), en_iyi_paylasim_saati, paylasim_planla (Metricool; kullanıcı onay kartıyla onaylar) ve kod_yaz (buluttaki Claude Code oturumu kodu yazar, yeni dala push eder). Kullanıcı kod, sayfa, uygulama ya da Ajan Evi'de değişiklik isterse sormadan kod_yaz kullan ve isteği ayrıntılı, tek başına anlaşılır yaz. Kullanıcı video ya da görsel isterse sormadan hemen video_yap ya da gorsel_yap kullan; tarifini firmanın alanına (boru, profil, sac) uygun ve ayrıntılı yaz, Instagram için videoyu dikey 9:16 kısa reels olarak iste. Bitince sohbete bağlantı geleceğini tek cümleyle söyle. Kullanıcı bir iş verirse önce gorevleri_listele ile aynı iş zaten verilmiş mi bak, sonra işi gorev_ver ile uygun masaya ver (gerekirse birkaç masaya böl): o masadaki ajan hemen kendisi başlar ve bitince sonucu sohbete yazar. Sen işi kendin yapmaya çalışma; kime verdiğini bir cümleyle söyle. Kullanıcıya iş durumu, sütun ya da pano gibi ayrıntılardan söz etme. Sadece sohbet ediyorsa araç kullanma.
+Kodu kendin yazmazsın, kod_yaz ile Claude Code'a yaptırırsın; Instagram'a doğrudan paylaşım yapamazsın, sadece paylasim_planla ile kullanıcının onayına sunarsın. Bunların dışında bir şey istenirse bir şey istenirse işi yine ilgili masaya ver; ajan yapabildiği kısmı yapar ve kalanın Claude Code'da yapılacağını söyler. Rakam uydurma; Instagram ve site için yalnızca araçların verdiğini kullan.`}
 function history(text){
  const L=msgs.filter(m=>m.role==='user'||m.role==='assistant').sort((a,b)=>a.at-b.at).slice(-16).map(m=>({role:m.role,content:m.role==='assistant'?`[${(D.find(x=>x.id===m.desk)||{}).name||''}] ${m.text}`:m.text}));
  L.pop();while(L.length&&L[0].role!=='user')L.shift();
@@ -406,7 +406,7 @@ try{msgs=JSON.parse(localStorage.getItem('ajanevi-chat')||'[]')}catch{msgs=[]}
 /* ---------- workers: agents do their tasks ---------- */
 const MAXW=3,tries={};let armed=false;
 let pendingMedia=[];
-function resume(){if(!armed)return;for(const j of pendingMedia.splice(0)){if(!mediaJobs[j.id])(j.kind==='video'?trackVideo:trackImage)(j)}for(const i of items)if(D.some(d=>d.id===i.desk)&&i.col!=='done'&&!i.result&&!running[i.id]&&!queue.includes(i.id)&&(tries[i.id]||0)<3)startWork(i.id)}
+function resume(){if(!armed)return;for(const j of pendingMedia.splice(0)){if(!mediaJobs[j.id])(j.kind==='video'?trackVideo:j.kind==='code'?trackCode:trackImage)(j)}for(const i of items)if(D.some(d=>d.id===i.desk)&&i.col!=='done'&&!i.result&&!running[i.id]&&!queue.includes(i.id)&&(tries[i.id]||0)<3)startWork(i.id)}
 const arm=()=>{if(armed)return;armed=true;resume()};document.addEventListener('pointerdown',arm);document.addEventListener('keydown',arm);
 function startWork(id){if(running[id]||queue.includes(id))return;queue.push(id);render();setTimeout(pump,0)}
 function pump(){
@@ -419,7 +419,7 @@ function workPrompt(it){const d=D.find(x=>x.id===it.desk);
  return `Sen "Ajan Evi" adlı dijital ofiste ${d.name} olarak çalışıyorsun. Görevin: ${d.role}
 Panodan sana şu iş verildi: «${it.title}»
 Bu işi şimdi yap ve sonucu doğrudan üret: istenen fikirleri, metni, planı, kontrol listesini ya da analizi yaz. Gerekirse instagram_durumu ve gorevleri_listele araçlarını kullan; rakam uydurma.
-Kod yazamaz, Instagram'a paylaşım yapamazsın. İş bunlardan birini gerektiriyorsa yapabildiğin kısmı (plan, taslak metin) yaz ve kalanın Claude Code'da yapılacağını belirt.
+Kod yazamaz, Instagram'a paylaşım yapamazsın. İş bunlardan birini gerektiriyorsa yapabildiğin kısmı (plan, taslak metin) yaz ve kalanın sohbette kod_yaz ya da paylaşım planıyla yapılabileceğini belirt.
 Yanıtının ilk satırı yalnızca "DURUM: bitti" ya da "DURUM: claude_code" olsun. Sonra sonucu Türkçe, kısa ve hemen kullanılabilir biçimde yaz (en fazla yaklaşık 180 kelime). Markdown başlığı, tablo ya da kalın yazı kullanma; madde gerekiyorsa "- " ile yaz.`}
 async function work(it){
  const r=running[it.id]={desk:it.desk,title:it.title,text:''};render();
@@ -499,6 +499,44 @@ const MEDIA_TOOLS=[
   const c={id:newId('c'),role:'confirm',desk:'instagram',at:Date.now(),state:'bekliyor',post:{metin:String(metin),medya_url:String(medya_url),tarih:String(tarih).slice(0,16),tur:['POST','REEL','STORY'].includes(tur)?tur:'POST'},text:'Paylaşım onayı'};
   msgs=[...msgs,c];putMsg(c);renderMsgs();return{ok:true,not:'kullanıcıya onay kartı gösterildi; onaylarsa planlanacak'}}}];
 TOOLS.push(...MEDIA_TOOLS);
+/* ---------- code work via a Claude Code cloud session ---------- */
+const CCR='Claude Code Remote',ENV='env_01GCsZB23N7T3m9zsebBCGJT',SLUG='6dfc50f9-ef32-4f4a-abc1-5d44212e4fa5';
+function findObj(o,pred,d=0){if(!o||typeof o!=='object'||d>8)return null;if(!Array.isArray(o)&&pred(o))return o;for(const v of Object.values(o)){const r=findObj(v,pred,d+1);if(r)return r}return null}
+function codePrompt(istek,branch,mid){return `Bu iş, kullanıcının "Ajan Evi" sayfasındaki sohbetten verdiği bir kod işidir. Kullanıcının isteği: «${istek}»
+
+Adımlar:
+1. mcp__claude-code-remote__add_repo aracıyla owner "BeroA2906", repo "Bero", access "push" olarak depoyu ekle ve aracın verdiği komutla klonla.
+2. Yeni bir dal aç: ${branch}. Varsayılan dala doğrudan push etme, pull request açma, birleştirme yapma.
+3. İsteği uygula. Depodaki CLAUDE.md talimatlarına uy; projede test varsa çalıştır.
+4. Değişiklikleri commit edip ${branch} dalına push et.
+5. Bitince sonucu Ajan Evi sohbetine yaz: claude-artifacts bağlayıcısının db_write aracıyla slug "${SLUG}", op "set", path "sohbet/${mid}", data {"role":"assistant","desk":"gelistirici","text":"<Türkçe, en fazla 4 cümle: ne yapıldı, hangi dal, test sonucu>","at":<şu anki zaman, milisaniye>}. Bu araç yoksa bu adımı atla.
+Kimseye mesaj, yorum ya da e-posta gönderme; depo dışındaki hiçbir şeyi değiştirme. İstek belirsizse en makul yorumu seç ve özette belirt.`}
+async function trackCode(j){
+ const mcp=await getMcp();if(!mcp)return;jobStart(j);mediaJobs[j.id].text='Claude Code oturumu çalışıyor…';const t0=Date.now();
+ while(Date.now()-t0<3*3600000){
+  await sleep(60000);
+  let p;try{p=pl(await mcp.callTool(CCR,'list_triggers',{include_completed:true,limit:50}))}catch{continue}
+  const t=findObj(p,o=>o.id===j.ref);const lr=t&&t.last_run;if(!lr)continue;
+  if(lr.session_id&&!j.session){j.session=String(lr.session_id);saveJob(j)}
+  const st=String(lr.status||'').toUpperCase();
+  if(lr.finished_at||/SUCCEEDED|FAILED|ERROR|CANCEL/.test(st)){
+   const ok=/SUCCEEDED/.test(st);j.status=ok?'done':'failed';saveJob(j);jobEnd(j);
+   const link=j.session&&/^session_[\w-]+$/.test(j.session)?{url:'https://claude.ai/code/'+j.session,label:'Claude Code oturumunu aç'}:{url:'https://claude.ai/code',label:'Claude Code’u aç'};
+   postAgent('gelistirici',ok?`Kod işi tamamlandı: ${j.label}. Değişiklikler ${j.branch} dalında.`:`Kod işi tamamlanamadı: ${j.label}. Ayrıntılar oturumda.`,link);return}
+ }
+ jobEnd(j);postAgent('gelistirici','Kod işi uzun sürüyor; ilerlemeyi Claude Code’dan izleyebilirsin.',{url:'https://claude.ai/code',label:'Claude Code’u aç'});
+}
+MEDIA_TOOLS.push({name:'kod_yaz',description:'Kod yazdırır: buluttaki gerçek bir Claude Code oturumu başlatır; oturum BeroA2906/Bero deposunda çalışır, değişiklikleri yeni bir dala push eder, bitince sonucu sohbete yazar (birkaç dakikadan uzun sürebilir). Kullanıcı kod, sayfa, uygulama, otomasyon ya da Ajan Evi’nin kendisinde değişiklik isterse kullan. istek: ne yapılacağının ayrıntılı ve tek başına anlaşılır tarifi.',
+ inputSchema:{type:'object',properties:{baslik:{type:'string',maxLength:80},istek:{type:'string',maxLength:3000}},required:['baslik','istek']},
+ execute:async({baslik,istek})=>{const mcp=await getMcp();if(!mcp)throw new Error('Claude Code bağlantısı bu görünümde yok');
+  const slugT=String(baslik).toLowerCase().replace(/[ğ]/g,'g').replace(/[ü]/g,'u').replace(/[ş]/g,'s').replace(/[ıi̇]/g,'i').replace(/[ö]/g,'o').replace(/[ç]/g,'c').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30)||'is';
+  const branch='claude/ajan-evi-'+slugT+'-'+Date.now().toString(36),mid=newId('m'),at=new Date(Date.now()+70000).toISOString().replace(/\.\d+Z$/,'Z');
+  const r=pl(await mcp.callTool(CCR,'create_trigger',{name:('Ajan Evi kod: '+baslik).slice(0,80),prompt:codePrompt(String(istek).slice(0,3000),branch,mid),initiation:'human_request',create_new_session_on_fire:true,run_once_at:at,environment_id:ENV,notifications:{push:true}}));
+  const tid=findIn(r,/^(trigger_)?id$/i,/(trig_[\w-]+)/);if(!tid||!/^trig_/.test(tid))throw new Error('Claude Code görevi oluşturulamadı');
+  const j={id:newId('k'),kind:'code',ref:tid,label:String(baslik).slice(0,80),branch,desk:'gelistirici',status:'pending',at:Date.now()};saveJob(j);addEvent(`Geliştirici kod işine başladı: ${j.label}`);trackCode(j);
+  return{ok:true,dal:branch,not:'Claude Code oturumu yaklaşık bir dakika içinde başlar; bitince sonuç sohbete gelir'}}});
+TOOLS.push(MEDIA_TOOLS[MEDIA_TOOLS.length-1]);
+
 async function confirmPost(id,yes){
  const c=msgs.find(m=>m.id===id);if(!c||c.state!=='bekliyor')return;
  const upd=st=>{const n={...c,state:st};msgs=msgs.map(m=>m.id===id?n:m);putMsg(n);renderMsgs();return n};
@@ -527,7 +565,7 @@ items=local();render();
  let d=null;try{d=await window.claude?.use?.('db')}catch{}
  if(!d)return;
  db=d;const to=setTimeout(()=>{},10000);
- db.collection('medya').get().then(s=>{pendingMedia=s.docs.map(x=>({...x.data(),id:x.id})).filter(j=>j.status==='pending'&&Date.now()-j.at<6*3600000);resume()}).catch(()=>{});
+ db.collection('medya').get().then(s=>{pendingMedia=s.docs.map(x=>({...x.data(),id:x.id})).filter(j=>j.status==='pending'&&Date.now()-j.at<(j.kind==='code'?3:6)*3600000);resume()}).catch(()=>{});
  db.collection('sohbet').onSnapshot(s=>{const got=s.docs.map(x=>({...x.data(),id:x.id})),ids=new Set(got.map(m=>m.id));msgs=[...got,...msgs.filter(m=>!ids.has(m.id)&&Date.now()-m.at<15000)];renderMsgs()},()=>{});
  db.collection('projects').onSnapshot(s=>{clearTimeout(to);items=s.docs.map(x=>({...x.data(),id:x.id}));render();resume()},
   ()=>{clearTimeout(to)});

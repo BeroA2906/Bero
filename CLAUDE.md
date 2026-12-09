@@ -26,3 +26,5 @@ Instagram yönetimi için ajanların masalarını ve sohbeti gösteren sayfa: `a
 
 - `instagram-masasi`: @market_boru_profil_ltd hesabını Metricool (marka id 8693392) ile izler.
 - Sohbet paneli: Ajan Evi'ndeki canlı sohbetin mesajları sayfanın veritabanında `sohbet/<id>` belgelerinde durur (alanlar: role = user/assistant/event, text, desk, at). Eski komutlar `komutlar/<id>` altında. Kullanıcı "sohbetteki isteklere bak" derse bunları oku; kod veya site gerektiren istekleri ilgili ajanla (`/ekip` ya da masa ajanı) yap ve panodaki işi güncelle.
+
+- Kod işleri: Ajan Evi sohbetinde kod istenirse sayfa `kod_yaz` aracıyla Claude Code Remote'ta tek seferlik bir zamanlanmış görev açar; o görev yeni bir Claude Code oturumu başlatır, işi `claude/ajan-evi-<konu>-<zaman>` dalına push eder ve sonucu `sohbet/<id>` belgesine yazar.
