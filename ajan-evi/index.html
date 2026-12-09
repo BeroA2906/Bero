@@ -177,13 +177,13 @@ const TEAM=[
 {id:'yonetici',slot:2,job:'İşi dağıtır',name:'Genel müdür',shirt:'#ff5a1f',role:'Ofisi yönetir: işi parçalara böler, masalara dağıtır, sonucu toplar.',call:'/ekip <görev>',does:['İşi uygun masalara böler','Sonuçları kontrol eder','Asistana rapor verir']},
 {id:'planlayici',slot:3,job:'Plan çıkarır',name:'Planlayıcı',shirt:'#6b5bd2',role:'İçerik takvimi ve iş planı çıkarır, adımları sıralar.',call:'@planlayici',does:['Haftalık ve aylık plan','Adım adım iş listesi','Riskler ve öncelikler']},
 {id:'instagram',slot:4,job:'Instagram’ı izler',name:'Instagram masası',shirt:'#c13584',role:'@market_boru_profil_ltd hesabını Metricool üzerinden izler, paylaşım hazırlar.',call:'@instagram-masasi',does:[]},
-{id:'instagram2',slot:5,job:'Instagram’ı izler',name:'Instagram masası 2',shirt:'#9b2c8f',role:'@market_boru_profil_ltd hesabını Metricool üzerinden izler, paylaşım hazırlar.',call:'@instagram-masasi',does:[]},
+{id:'instagram2',slot:5,job:'Planlananları izler',name:'Instagram masası 2',shirt:'#9b2c8f',role:'Metricool’da planlanan Instagram paylaşımlarını takip eder: tarih, saat, tür ve durum; yayınlanamayan ya da geciken paylaşımı haber verir.',call:'@instagram-masasi',does:['Planlanan paylaşımların listesi','Sıradaki paylaşım','Hata ve gecikme uyarısı']},
 {id:'gelistirici',slot:6,job:'Kod ve video',name:'Geliştirici',shirt:'#2f6fd8',role:'Kod, sayfa ve video işlerini Claude Code’a yaptırır.',call:'@gelistirici',does:['Ajan Evi’de değişiklik','Kodla video ve görsel','Sonucu sohbete getirir']}];
 const FLOORS=['#d9d4cc','#f6cf9a','#f2b8a8','#d9b8f0','#f3b6d4','#e9c2e6','#a9d4f5','#bfe0b8'];
 const R=[],D=[];
 for(let k=0;k<8;k++){const front=k>=4,col=k%4,rx=-12+col*6,rz=front?2:-10,t=TEAM.find(x=>x.slot===k);
  R.push({id:'o'+(k+1),name:String(k+1).padStart(2,'0')+' '+(t?t.name+' odası':'Toplantı odası'),x:rx,z:rz,w:6,d:8,c:FLOORS[k],k,meet:!t});
- if(t)D.push({...t,base:t.id.replace(/2$/,''),room:'o'+(k+1),x:rx+3,z:rz+(front?4.6:4.2)})}
+ if(t)D.push({...t,base:t.id,room:'o'+(k+1),x:rx+3,z:rz+(front?4.6:4.2)})}
 const baseOf=id=>String(id||'').replace(/2$/,'');
 const chatDesks=()=>D.filter(d=>!d.noChat);
 const twinsOf=id=>D.filter(d=>d.base===baseOf(id));
@@ -195,10 +195,14 @@ let sel='asistan',selRoom=null,items=[],db=null,busy=null,queue=[];const running
 const mediaJobs={};
 const workOf=desk=>Object.values(running).find(r=>r.desk===desk)||Object.values(mediaJobs).find(r=>r.desk===desk);
 const ig={state:'snap',at:'9 Aralık 2026',followers:2,following:3,content:0,reach:0,inter:0,gained:0,lost:0,sched:null,err:''};
+const TRST={PENDING:'bekliyor',PUBLISHED:'yayınlandı',ERROR:'hata',FAILED:'hata',PUBLISHING:'yayınlanıyor'};
+function postProblems(){const now=Date.now();return (ig.posts||[]).map(x=>/ERROR|FAIL/.test(x.st)?{...x,why:'yayınlanamadı'}:x.st==='PENDING'&&x.t<now-30*60000?{...x,why:'saati geçti, yayınlanmadı'}:null).filter(Boolean)}
+function nextPost(){const now=Date.now();return (ig.posts||[]).filter(x=>x.st!=='PUBLISHED'&&x.t>=now-30*60000).sort((a,b)=>a.t-b.t)[0]}
 const fmt=n=>n==null?'–':Number(n).toLocaleString('tr-TR');
 const doing=id=>items.filter(i=>i.desk===id&&i.col==='doing');
 
 function deskStatus(d){
+ if(d.id==='instagram2'&&!workOf(d.id)){const pr=postProblems();return pr.length?['bad',pr.length+' paylaşımda sorun']:ig.posts?['ok',ig.posts.filter(x=>x.st!=='PUBLISHED').length+' planlı paylaşım']:['warn','Liste bekleniyor']}
  if(d.noChat)return['ok','Sen'];
  const wk=workOf(d.id);if(wk)return['run','Çalışıyor'];
  if(busy&&busy.desk===d.id)return['run','Konuşuyor'];
@@ -210,6 +214,7 @@ function bubble(d){
  const wk=workOf(d.id);if(wk)return {t:'Çalışıyor: '+wk.title,x:wk.text?'…'+wk.text.replace(/^DURUM:\s*\w+\s*/i,'').replace(/\s+/g,' ').slice(-70):'düşünüyor…'};
  if(busy&&busy.desk===d.id)return 'Seninle konuşuyor…';
  if(d.id!==sel)return null;
+if(d.id==='instagram2'){const n=nextPost();return n?'Sıradaki: '+n.when+' · '+n.title.slice(0,40):'Planlanan paylaşım yok'}
  if(d.base==='instagram')return 'Takipçi '+fmt(ig.followers)+', son 30 günde '+fmt(ig.content)+' içerik';
  return null;
 }
@@ -223,7 +228,11 @@ function chips(){
 function detail(){
  const d=D.find(x=>x.id===sel),[c,t]=deskStatus(d),mine=items.filter(i=>i.desk===d.id).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,3),rm=R.find(r=>r.id===d.room);
  let h=`<p class="small" style="margin:0 0 4px">${esc(rm.name)}</p><h2>${esc(d.name)}</h2><p class="role">${esc(d.role)}</p><span class="chip"><i class="dot ${c}"></i>${esc(t)}</span>`;
- if(d.base==='instagram'){
+ if(d.id==='instagram2'){const L=(ig.posts||[]).filter(x=>x.st!=='PUBLISHED'),pr=postProblems();
+  h+=pr.length?`<p class="small" style="color:#b91c1c">Sorun: ${pr.map(x=>esc(x.when+' · '+x.title.slice(0,40)+' ('+x.why+')')).join('; ')}</p>`:'';
+  h+=`<h3 style="margin-top:16px">Planlanan paylaşımlar</h3>`+(L.length?`<ul class="t">${L.map(x=>`<li><b>${esc(x.when)}</b> · ${esc(x.type)} · ${esc(x.title)} <span class="small">(${esc(x.stTr)})</span></li>`).join('')}</ul>`:'<p class="empty">'+(ig.posts?'Planlanan paylaşım yok.':'Metricool listesi bekleniyor.')+'</p>');
+  h+=`<p class="small">Metricool’dan, 30 dakikada bir yenilenir.</p>`;
+ }else if(d.base==='instagram'){
   h+=`<div class="kv"><div><b>${fmt(ig.followers)}</b><span>Takipçi</span></div><div><b>${fmt(ig.following)}</b><span>Takip edilen</span></div><div><b>${fmt(ig.content)}</b><span>İçerik, son 30 gün</span></div><div><b>${fmt(ig.reach)}</b><span>Erişim, son 30 gün</span></div><div><b>${fmt(ig.inter)}</b><span>Etkileşim, son 30 gün</span></div><div><b>${ig.sched==null?'–':fmt(ig.sched)}</b><span>Planlı paylaşım</span></div></div>`;
   h+=`<p class="small">${ig.state==='live'?'Metricool’dan canlı, güncelleme: '+esc(ig.at)+'.':ig.state==='err'?esc(ig.err)+' Gösterilen rakamlar '+esc(ig.at)+' kaydı.':'Rakamlar '+esc(ig.at)+' kaydı; Metricool bağlantın açıksa sayfa canlı veriyi kendisi çeker.'} İçerik = gönderi + reels + hikâye. Takipçi kazanılan/kaybedilen: +${fmt(ig.gained)} / −${fmt(ig.lost)}.</p><p class="small"><a href="https://www.instagram.com/market_boru_profil_ltd/">Profili Instagram’da aç</a></p>`;
  }else h+=`<h3 style="margin-top:16px">Ne yapar</h3><ul class="t">${d.does.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
@@ -363,6 +372,7 @@ const TOOLS=[
 {name:'gorevleri_listele',description:'Ofise verilmiş işleri döndürür (başlık, masa, durum).',inputSchema:{type:'object',properties:{}},execute:()=>items.filter(i=>D.some(d=>d.id===i.desk)).slice(-30).map(i=>({title:i.title,desk:i.desk,durum:running[i.id]?'çalışıyor':queue.includes(i.id)?'sırada':i.result?'bitti':'bekliyor'}))},
 {name:'gorev_ver',description:'Bir masaya iş verir. O masadaki ajan işe hemen kendisi başlar ve bitince sonucu sohbete yazar.',inputSchema:{type:'object',properties:{title:{type:'string',maxLength:120},desk:{type:'string',enum:deskIds}},required:['title','desk']},
  execute:({title,desk})=>{if(!deskIds.includes(desk))throw new Error('Bilinmeyen masa');desk=freeDesk(desk);const i={id:newId('p'),title:String(title).slice(0,120),desk,col:'doing',at:Date.now()};items=[...items,i];put(i);addEvent(`${D.find(d=>d.id===desk).name} işe başladı: ${i.title}`);startWork(i.id);return{ok:true,not:'ajan işe başladı'}}},
+{name:'planli_paylasimlar',description:'Metricool’da planlanan Instagram paylaşımlarını (tarih, tür, ilk satır, durum) ve sorunlu olanları döndürür. Instagram masası 2 bunu takip eder.',inputSchema:{type:'object',properties:{}},execute:()=>({paylasimlar:(ig.posts||[]).map(x=>({tarih:x.when,tur:x.type,baslik:x.title,durum:x.stTr})),sorunlu:postProblems().map(x=>({tarih:x.when,baslik:x.title,sorun:x.why})),siradaki:nextPost()?.when||null})},
 {name:'instagram_durumu',description:'@market_boru_profil_ltd hesabının sayfadaki son rakamlarını döndürür (son 30 gün).',inputSchema:{type:'object',properties:{}},execute:()=>({kaynak:ig.state==='live'?'Metricool canlı':'kayıt '+ig.at,takipci:ig.followers,takip_edilen:ig.following,icerik_30g:ig.content,erisim_30g:ig.reach,etkilesim_30g:ig.inter,planli_paylasim:ig.sched})}];
 let sampleFn;const getSample=async()=>{if(sampleFn===undefined){try{sampleFn=await window.claude?.use?.('sample')}catch{sampleFn=null}sampleFn=sampleFn||null}return sampleFn};
 function ofisDurumu(desk){
@@ -371,12 +381,13 @@ function ofisDurumu(desk){
  return (ws.length?ws.join('; '):'şu an çalışan ajan yok')+'. Senin son bitirdiğin iş: '+(son?son.title:'yok')+'.';
 }
 const EXTRA={
-asistan:`Sen patronun (kullanıcının) kişisel asistanısın; patron seninle konuşur. Kurallar:
+instagram2:`Planlanan paylaşımları planli_paylasimlar aracıyla takip edersin. Sorulunca sıradaki paylaşımı ve sorunlu olanları kısa söyle; paylaşımı kendin değiştirmez ya da yayınlamazsın.`,
+asistan:`Sen patronun (kullanıcının) kişisel asistanısın; patron seninle konuşur. Planlanan paylaşımlar sorulursa planli_paylasimlar aracına bak. Kurallar:
 - Patron bir iş isterse kendin yapmaya çalışma: isteği netleştir ve gorev_ver ile genel müdüre (yonetici) aktar; açıkça tek masalık bir işse (ör. Instagram rakamı, kod/video) doğrudan o masaya ya da araca ver. Patrona tek cümleyle "Genel müdüre ilettim." gibi bilgi ver.
 - Patron "özetle", "ne oldu", "durum ne" derse ofisteki son işleri ve sonuçlarını en fazla 5 kısa maddeyle özetle; uzun metinleri kısalt, sadece sonucu ve gerekiyorsa patrondan beklenen kararı yaz.
 - Patron yokken ofisten sen sorumlusun: işlerin bitmesini takip et, takılan işi yeniden ver. Ama paylaşım onayı, para harcayan ya da geri alınamayan kararları patrona bırak; onları özetinde "Onayını bekleyen:" diye belirt.
 - Patrona teknik ayrıntı anlatma, ondan bir şey isteme; gerekeni kendin ayarla.`,
-yonetici:`Sen genel müdürsün. İşleri asistandan ya da patrondan alır, gorev_ver ile uygun masalara (planlayici, instagram, instagram2, gelistirici) dağıtırsın; kod ve video işleri için kod_yaz kullanırsın. Sonuçları kısa toplarsın.`};
+yonetici:`Sen genel müdürsün. İşleri asistandan ya da patrondan alır, gorev_ver ile uygun masalara (planlayici, instagram, instagram2, gelistirici) dağıtırsın; planlanan paylaşımlarla ilgili her iş instagram2'ye gider; kod ve video işleri için kod_yaz kullanırsın. Sonuçları kısa toplarsın.`};
 function persona(desk){const d=D.find(x=>x.id===desk);
  return `Sen "Ajan Evi" adlı dijital ofiste ${d.name} olarak çalışıyorsun. Görevin: ${d.role}
 Kullanıcı (ofisin sahibi) seninle anlık sohbet ediyor. Türkçe, doğal ve kısa yaz: çoğunlukla 1-2 cümle; yalnızca istenirse liste. Markdown başlığı, tablo ya da kalın yazı kullanma.
@@ -454,7 +465,7 @@ async function work(it){
   render();pump()};
  const smp=await getSample();
  if(!smp){delete running[it.id];render();addEvent('Claude’a bağlanılamadı; iş başlatılamadı.');return}
- const tools=TOOLS.filter(t=>['gorevleri_listele','instagram_durumu'].includes(t.name));
+ const tools=TOOLS.filter(t=>['gorevleri_listele','instagram_durumu','planli_paylasimlar'].includes(t.name));
  try{const out=await smp(workPrompt(it),{tools,cache:false,onText:({text})=>{r.text=text;labelsDirty=true}});
   const txt=String(out.text||''),cc=/^\s*DURUM:\s*claude_code/i.test(txt),body=txt.replace(/^\s*DURUM:\s*\w+\s*/i,'').trim()||'…';
   fin(cc?'todo':'done',body,cc?`“${it.title}” işinin yapabildiğim kısmını hazırladım; kalanı Claude Code’da yapılmalı.`:`“${it.title}” işini bitirdim.`)}
@@ -597,6 +608,9 @@ items=local();render();
 /* ---------- Instagram via Metricool ---------- */
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const parse=p=>{if(typeof p==='string')p=JSON.parse(p);if(p&&Array.isArray(p.content)&&p.content[0]?.text)p=JSON.parse(p.content[0].text);return p};
+function alertPosts(){let seen={};try{seen=JSON.parse(localStorage.getItem('ajanevi-postalert')||'{}')}catch{}
+ for(const x of postProblems()){const k=x.id+':'+x.why;if(seen[k])continue;seen[k]=1;const m={id:newId('e'),role:'event',desk:'instagram2',at:Date.now(),text:`Instagram masası 2: “${x.title.slice(0,60)}” (${x.when}) ${x.why}.`};msgs=[...msgs,m];putMsg(m)}
+ try{localStorage.setItem('ajanevi-postalert',JSON.stringify(seen))}catch{}}
 (async()=>{
  let mcp=null;try{mcp=await window.claude?.use?.('mcp')}catch{}
  if(!mcp)return;
@@ -610,7 +624,10 @@ const parse=p=>{if(typeof p==='string')p=JSON.parse(p);if(p&&Array.isArray(p.con
   else if(ev.type==='error'){ig.state='err';ig.err='Metricool’a ulaşılamadı.';render()}
  },{refetchInterval:30*60*1000});
  mcp.watchTool(S,'getScheduledPosts',{brandId:'8693392',fromDate:ymd(now)+'T00:00:00+03:00',toDate:ymd(later)+'T23:59:59+03:00',timezone:'Europe/Istanbul'},ev=>{
-  if(ev.type==='data'){try{const p=parse(ev.result.payload);const a=Array.isArray(p)?p:(p?.data||p?.posts||[]);ig.sched=a.length}catch{}render()}
+  if(ev.type==='data'){try{const p=parse(ev.result.payload);const a=Array.isArray(p)?p:(p?.data||p?.posts||[]);
+   ig.posts=a.map(x=>{const dt=String(x.publicationDate?.dateTime||'');const t=Date.parse(dt+'+03:00')||0;const pv=(x.providers||[]).find(v=>v.network==='instagram')||{};const st=String(pv.status||'PENDING').toUpperCase();
+    return{id:String(x.id),t,when:t?new Date(t).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Istanbul'}):dt,title:String(x.text||'').split('\n')[0].slice(0,90),type:x.instagramData?.type||'POST',st,stTr:TRST[st]||st.toLowerCase(),url:pv.publicUrl||''}}).sort((x,y)=>x.t-y.t);
+   ig.sched=ig.posts.filter(x=>x.st!=='PUBLISHED').length;alertPosts()}catch{}render()}
  },{refetchInterval:30*60*1000});
 })();
 }
