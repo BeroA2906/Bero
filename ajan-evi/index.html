@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ajan Evi</title>
-<meta name="claude:search" content="Ajan Evi, yapay zekâ ajanlarının masalarında çalıştığı izometrik 3B bir dijital ofis. Odalar departmanlara ayrılmış; çalışan ajanın altı yeşil parlar ve üstünde ne yaptığını söyleyen bir konuşma balonu çıkar. Her ajanın altında adı ve ne iş yaptığı yazar; sohbette verilen iş otomatik olarak ilgili ajana gider, ajan hemen çalışır, ne yazdığı balonunda görünür ve sonuç sohbete gelir. Bir odaya ya da ajana tıklayınca ajanın görevi, durumu ve işleri açılır. Yanındaki sohbet panelinden yöneticiyle ya da herhangi bir ajanla anlık yazışılır; istenen işler panoya eklenir; altta son işlerin sonuçları listelenir. Sanal ofis, ajan karargâhı, kanban.">
+<meta name="claude:search" content="Ajan Evi, yapay zekâ ajanlarının masalarında çalıştığı izometrik 3B bir dijital ofis. Odalar departmanlara ayrılmış; çalışan ajanın altı yeşil parlar ve üstünde ne yaptığını söyleyen bir konuşma balonu çıkar. Her ajanın altında adı ve ne iş yaptığı yazar; sohbette verilen iş otomatik olarak ilgili ajana gider, ajan hemen çalışır, ne yazdığı balonunda görünür ve sonuç sohbete gelir. Bir odaya ya da ajana tıklayınca ajanın görevi, durumu ve işleri açılır. Sohbetten video, görsel ve planlı paylaşım da istenebilir. Yanındaki sohbet panelinden yöneticiyle ya da herhangi bir ajanla anlık yazışılır; istenen işler panoya eklenir; altta son işlerin sonuçları listelenir. Sanal ofis, ajan karargâhı, kanban.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -104,6 +104,13 @@ input{flex:1 1 220px}
 .m.a{align-self:flex-start;background:#222c36;border-bottom-left-radius:5px}
 .m .n{display:block;font:600 13px Inter,sans-serif;margin-bottom:2px}
 .m .t{display:block;text-align:end;font-size:11px;opacity:.7;margin-top:2px}
+.lk{display:table;margin-top:8px;padding:8px 12px;border-radius:10px;background:var(--acc);color:#fff;text-decoration:none;font-weight:600;font-size:14px}
+.cfm{align-self:stretch;background:#1c2630;border:1px solid #3a4a58;border-radius:14px;padding:12px 14px}
+.cfm .pt{white-space:pre-wrap;margin:6px 0;font-size:15px;overflow-wrap:anywhere}
+.cfm .small2{font-size:13px;color:#9aa7b3;overflow-wrap:anywhere}
+.cb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.cb button{font:600 14px Inter,sans-serif;padding:10px 14px;border-radius:10px;border:1px solid #3a4a58;background:transparent;color:#eef2f5;cursor:pointer;min-height:44px}
+.cb button[data-v="1"]{background:var(--acc);border-color:var(--acc);color:#fff}
 .ev{align-self:center;font-size:13px;color:#86efac;background:#15261c;padding:5px 12px;border-radius:99px;text-align:center}
 .typing{display:inline-flex;gap:4px;padding:4px 0}
 .typing i{width:7px;height:7px;border-radius:50%;background:#9aa7b3;animation:bl 1s infinite}
@@ -181,7 +188,8 @@ const COLS=[['todo','Yapılacak'],['doing','Yapılıyor'],['done','Bitti']];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 let sel='yonetici',selRoom=null,items=[],db=null,busy=null,queue=[];const running={};
-const workOf=desk=>Object.values(running).find(r=>r.desk===desk);
+const mediaJobs={};
+const workOf=desk=>Object.values(running).find(r=>r.desk===desk)||Object.values(mediaJobs).find(r=>r.desk===desk);
 const ig={state:'snap',at:'9 Aralık 2026',followers:2,following:3,content:0,reach:0,inter:0,gained:0,lost:0,sched:null,err:''};
 const fmt=n=>n==null?'–':Number(n).toLocaleString('tr-TR');
 const doing=id=>items.filter(i=>i.desk===id&&i.col==='doing');
@@ -335,8 +343,9 @@ function renderMsgs(){
  let h=L.length?'':`<div class="hello"><p>Merhaba, ben ${esc(D.find(x=>x.id===talk).name)}. Bana ne istersen yazabilirsin.</p><div class="sugg">${SUG.map((s,i)=>`<button type="button" data-sug="${i}">${esc(s)}</button>`).join('')}</div></div>`;
  h+=L.map(m=>{const d=D.find(x=>x.id===m.desk);
   if(m.role==='event')return `<div class="ev">${esc(m.text)}</div>`;
+  if(m.role==='confirm'){const P=m.post||{};return `<div class="cfm"><b>Instagram paylaşımı planlansın mı?</b><div class="small2">${esc((P.tarih||'').replace('T',' '))} · ${esc(P.tur||'')}</div><div class="pt">${esc(P.metin||'')}</div><div class="small2">Medya: ${esc(P.medya_url||'')}</div>${m.state==='bekliyor'?`<div class="cb"><button type="button" data-ok="${esc(m.id)}" data-v="1">Onayla ve planla</button><button type="button" data-ok="${esc(m.id)}" data-v="0">Vazgeç</button></div>`:`<div class="small2">Durum: ${esc(m.state||'')}</div>`}</div>`}
   if(m.role==='user')return `<div class="m u">${esc(m.text)}<span class="t">${esc(hm(m.at))}</span></div>`;
-  return `<div class="m a"><span class="n" style="color:${d?d.shirt:'#9aa7b3'}">${esc(d?d.name:'')}</span>${esc(m.text)}<span class="t">${esc(hm(m.at))}${m.err?' · yanıt tamamlanamadı':''}</span></div>`}).join('');
+  return `<div class="m a"><span class="n" style="color:${d?d.shirt:'#9aa7b3'}">${esc(d?d.name:'')}</span>${esc(m.text)}${m.link&&/^https:\/\//.test(m.link.url||'')?`<a class="lk" href="${esc(m.link.url)}">${esc(m.link.label||'Aç')}</a>`:''}<span class="t">${esc(hm(m.at))}${m.err?' · yanıt tamamlanamadı':''}</span></div>`}).join('');
  if(streaming){const d=D.find(x=>x.id===streaming.desk);h+=`<div class="m a" id="live"><span class="n" style="color:${d.shirt}">${esc(d.name)}</span><span id="livet">${streaming.text?esc(streaming.text):'<span class="typing"><i></i><i></i><i></i></span>'}</span></div>`}
  box.innerHTML=h;if(near||streaming)box.scrollTop=box.scrollHeight;
 }
@@ -362,8 +371,8 @@ Kullanıcı ne yaptığını, ne yapıyorsun, ne durumda ya da ne oldu gibi bir 
 Şu anki durum: ${ofisDurumu(desk)}
 Ofisteki masalar:
 ${D.map(x=>`- ${x.id}: ${x.name}. ${x.role}`).join('\n')}
-Araçların: gorevleri_listele, gorev_ver, instagram_durumu. Kullanıcı bir iş verirse önce gorevleri_listele ile aynı iş zaten verilmiş mi bak, sonra işi gorev_ver ile uygun masaya ver (gerekirse birkaç masaya böl): o masadaki ajan hemen kendisi başlar ve bitince sonucu sohbete yazar. Sen işi kendin yapmaya çalışma; kime verdiğini bir cümleyle söyle. Kullanıcıya iş durumu, sütun ya da pano gibi ayrıntılardan söz etme. Sadece sohbet ediyorsa araç kullanma.
-Kod yazamaz, Instagram'a paylaşım yapamazsın. Böyle bir şey istenirse işi yine ilgili masaya ver; ajan yapabildiği kısmı yapar ve kalanın Claude Code'da yapılacağını söyler. Rakam uydurma; Instagram ve site için yalnızca araçların verdiğini kullan.`}
+Araçların: gorevleri_listele, gorev_ver, instagram_durumu, video_yap (HeyGen ile video), gorsel_yap (Canva ile görsel), en_iyi_paylasim_saati ve paylasim_planla (Metricool; kullanıcı onay kartıyla onaylar). Kullanıcı video ya da görsel isterse sormadan hemen video_yap ya da gorsel_yap kullan; tarifini firmanın alanına (boru, profil, sac) uygun ve ayrıntılı yaz, Instagram için videoyu dikey 9:16 kısa reels olarak iste. Bitince sohbete bağlantı geleceğini tek cümleyle söyle. Kullanıcı bir iş verirse önce gorevleri_listele ile aynı iş zaten verilmiş mi bak, sonra işi gorev_ver ile uygun masaya ver (gerekirse birkaç masaya böl): o masadaki ajan hemen kendisi başlar ve bitince sonucu sohbete yazar. Sen işi kendin yapmaya çalışma; kime verdiğini bir cümleyle söyle. Kullanıcıya iş durumu, sütun ya da pano gibi ayrıntılardan söz etme. Sadece sohbet ediyorsa araç kullanma.
+Kod yazamazsın; Instagram'a doğrudan paylaşım yapamazsın, sadece paylasim_planla ile kullanıcının onayına sunarsın. Bunların dışında bir şey istenirse bir şey istenirse işi yine ilgili masaya ver; ajan yapabildiği kısmı yapar ve kalanın Claude Code'da yapılacağını söyler. Rakam uydurma; Instagram ve site için yalnızca araçların verdiğini kullan.`}
 function history(text){
  const L=msgs.filter(m=>m.role==='user'||m.role==='assistant').sort((a,b)=>a.at-b.at).slice(-16).map(m=>({role:m.role,content:m.role==='assistant'?`[${(D.find(x=>x.id===m.desk)||{}).name||''}] ${m.text}`:m.text}));
  L.pop();while(L.length&&L[0].role!=='user')L.shift();
@@ -396,7 +405,8 @@ try{msgs=JSON.parse(localStorage.getItem('ajanevi-chat')||'[]')}catch{msgs=[]}
 
 /* ---------- workers: agents do their tasks ---------- */
 const MAXW=3,tries={};let armed=false;
-function resume(){if(!armed)return;for(const i of items)if(D.some(d=>d.id===i.desk)&&i.col!=='done'&&!i.result&&!running[i.id]&&!queue.includes(i.id)&&(tries[i.id]||0)<3)startWork(i.id)}
+let pendingMedia=[];
+function resume(){if(!armed)return;for(const j of pendingMedia.splice(0)){if(!mediaJobs[j.id])(j.kind==='video'?trackVideo:trackImage)(j)}for(const i of items)if(D.some(d=>d.id===i.desk)&&i.col!=='done'&&!i.result&&!running[i.id]&&!queue.includes(i.id)&&(tries[i.id]||0)<3)startWork(i.id)}
 const arm=()=>{if(armed)return;armed=true;resume()};document.addEventListener('pointerdown',arm);document.addEventListener('keydown',arm);
 function startWork(id){if(running[id]||queue.includes(id))return;queue.push(id);render();setTimeout(pump,0)}
 function pump(){
@@ -428,6 +438,79 @@ async function work(it){
   if(n<3)setTimeout(()=>startWork(it.id),err?.code==='rate_limited'?20000:5000);else addEvent(`${d.name}: “${it.title}” işini şu an bitiremedi; sayfayı bir sonraki açışında yeniden dener.`)}
 }
 
+/* ---------- apps: video, image, scheduling via the viewer's connectors ---------- */
+const HF='HyperFrames by HeyGen',CV='Canva',MC='Metricool Social Media Management',BRAND='8693392';
+let mcpNs;
+const getMcp=async()=>{if(mcpNs===undefined){try{mcpNs=await window.claude?.use?.('mcp')}catch{mcpNs=null}mcpNs=mcpNs||null}return mcpNs};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const pl=r=>{let p=r?.payload??r;if(typeof p==='string'){try{p=JSON.parse(p)}catch{}}if(p&&Array.isArray(p.content)&&p.content[0]?.text!=null){const t=p.content[0].text;try{p=JSON.parse(t)}catch{p=t}}return p};
+function dig(o,re,d=0){if(o==null||d>6)return null;if(typeof o==='string'){return null}for(const[k,v]of Object.entries(o)){if(re.test(k)&&(typeof v==='string'||typeof v==='number'))return String(v)}for(const v of Object.values(o)){if(typeof v==='object'){const r=dig(v,re,d+1);if(r)return r}}return null}
+const findIn=(p,re,txtRe)=>{const v=typeof p==='object'?dig(p,re):null;if(v)return v;const s=typeof p==='string'?p:JSON.stringify(p||'');const m=txtRe&&s.match(txtRe);return m?m[1]:null};
+const httpsIn=(p,hint)=>{const s=typeof p==='string'?p:JSON.stringify(p||'');const all=[...s.matchAll(/https:\/\/[^\s"'<>\\)]+/g)].map(m=>m[0]);return all.find(u=>!hint||hint.test(u))||all[0]||null};
+function postAgent(desk,text,link){const m={id:newId('m'),role:'assistant',text,desk,at:Date.now(),...(link?{link}:{})};msgs=[...msgs,m];putMsg(m);render()}
+async function saveJob(j){if(db){try{await db.collection('medya').doc(j.id).set(j)}catch{}}}
+function jobStart(j){mediaJobs[j.id]={desk:j.desk,title:j.label,text:''};labelsDirty=true;render()}
+function jobEnd(j){delete mediaJobs[j.id];labelsDirty=true;render()}
+async function trackVideo(j){
+ const mcp=await getMcp();if(!mcp)return;jobStart(j);const t0=Date.now();
+ while(Date.now()-t0<40*60000){
+  let p;try{p=pl(await mcp.callTool(HF,'get_project_status',{projectId:j.ref}))}catch(e){await sleep(30000);continue}
+  const st=String(findIn(p,/^session_status$/i,/session_status"?\s*[:=]\s*"?(\w+)/i)||'').toLowerCase();
+  mediaJobs[j.id].text=st==='processing'||st==='pending'?'video hazırlanıyor…':st;labelsDirty=true;
+  if(st==='waiting'){const q=findIn(p,/^latest_agent_message$/i)||'HeyGen bir soru soruyor.';j.status='waiting';saveJob(j);jobEnd(j);postAgent(j.desk,'Video için HeyGen soruyor: '+q+'\nCevabını yaz, videoya ekleyeyim.',{url:'https://app.heygen.com/projects/'+encodeURIComponent(j.ref),label:'Projeyi HeyGen’de aç'});return}
+  if(st==='draft'||st==='completed'){const v=httpsIn(p,/\.mp4|video|cdn/i);j.status='done';j.url=v||'';saveJob(j);jobEnd(j);postAgent(j.desk,`Video hazır: ${j.label}`,{url:v&&/^https:\/\//.test(v)?v:'https://app.heygen.com/projects/'+encodeURIComponent(j.ref),label:v?'Videoyu aç':'Projeyi HeyGen’de aç'});return}
+  if(st==='error'||st==='failed'||st==='deleted'){j.status='failed';saveJob(j);jobEnd(j);postAgent(j.desk,`Video oluşturulamadı: ${j.label}. Tekrar denememi ister misin?`);return}
+  await sleep(15000);
+ }
+ jobEnd(j);postAgent(j.desk,'Video hâlâ hazırlanıyor; HeyGen’de bitince oradan açabilirsin.',{url:'https://app.heygen.com/projects/'+encodeURIComponent(j.ref),label:'Projeyi HeyGen’de aç'});
+}
+async function trackImage(j){
+ const mcp=await getMcp();if(!mcp)return;jobStart(j);const t0=Date.now();
+ while(Date.now()-t0<10*60000){
+  let p;try{p=pl(await mcp.callTool(CV,'get-generate-image-job',{jobId:j.ref,user_intent:'Ajan Evi görsel işinin durumunu kontrol et'}))}catch(e){await sleep(8000);continue}
+  const st=String(findIn(p,/^status$/i,/status"?\s*[:=]\s*"?(\w+)/i)||'').toUpperCase();
+  if(st==='SUCCESS'){const u=httpsIn(p,/canva/i);if(!u){await sleep(5000);continue}j.status='done';j.url=u;saveJob(j);jobEnd(j);postAgent(j.desk,`Görsel hazır: ${j.label}`,{url:u,label:'Görseli Canva’da aç'});return}
+  if(st==='FAILURE'){j.status='failed';saveJob(j);jobEnd(j);postAgent(j.desk,`Görsel oluşturulamadı: ${j.label}. ${findIn(p,/failureMessage/i)||''}`);return}
+  await sleep(5000);
+ }
+ jobEnd(j);postAgent(j.desk,'Görsel beklenenden uzun sürdü; Canva’daki yüklemelerinde çıkınca görebilirsin.');
+}
+const MEDIA_TOOLS=[
+{name:'video_yap',description:'HeyGen HyperFrames ile video oluşturur (birkaç dakika sürer, bitince sohbete bağlantı gelir). Kullanıcı video istediğinde hemen kullan. aciklama: videonun ayrıntılı tarifi (konu, süre, dikey 9:16 Instagram reels ise belirt, metinler, ton). Var olan videoyu düzenlemek için proje_id ver.',
+ inputSchema:{type:'object',properties:{baslik:{type:'string',maxLength:80},aciklama:{type:'string',maxLength:2000},proje_id:{type:'string'}},required:['baslik','aciklama']},
+ execute:async({baslik,aciklama,proje_id})=>{const mcp=await getMcp();if(!mcp)throw new Error('Uygulama bağlantısı bu görünümde yok');
+  const r=pl(await mcp.callTool(HF,'compose',{prompt:String(aciklama).slice(0,2000),...(proje_id?{projectId:String(proje_id)}:{})}));
+  const pid=findIn(r,/project_?id/i,/project[_ ]?id"?\s*[:=]\s*"?([\w-]{6,})/i);if(!pid)throw new Error('HeyGen proje numarası dönmedi');
+  const j={id:newId('v'),kind:'video',ref:pid,label:String(baslik).slice(0,80),desk:talk==='yonetici'?'instagram':talk,status:'pending',at:Date.now()};saveJob(j);addEvent(`Video hazırlanıyor: ${j.label}`);trackVideo(j);return{ok:true,proje_id:pid,not:'video birkaç dakikada hazır olur, bitince sohbete bağlantı gelecek'}}},
+{name:'gorsel_yap',description:'Canva ile görsel üretir (paylaşım görseli, kapak, ürün görseli). oran: kare, dikey ya da yatay.',
+ inputSchema:{type:'object',properties:{baslik:{type:'string',maxLength:80},istek:{type:'string',maxLength:1500},oran:{type:'string',enum:['kare','dikey','yatay','4:5']}},required:['baslik','istek']},
+ execute:async({baslik,istek,oran})=>{const mcp=await getMcp();if(!mcp)throw new Error('Uygulama bağlantısı bu görünümde yok');
+  const ar={kare:'SQUARE_1_1',dikey:'PORTRAIT_9_16',yatay:'LANDSCAPE_16_9','4:5':'PORTRAIT_4_5'}[oran];
+  const r=pl(await mcp.callTool(CV,'generate-image',{prompt:String(istek).slice(0,1500),...(ar?{aspectRatio:ar}:{}),user_intent:'Ajan Evi: Instagram için görsel üret'}));
+  const jid=findIn(r,/^job_?id$/i,/job_?id"?\s*[:=]\s*"?([\w-]{6,})/i);if(!jid)throw new Error('Canva iş numarası dönmedi');
+  const j={id:newId('g'),kind:'image',ref:jid,label:String(baslik).slice(0,80),desk:talk==='yonetici'?'instagram':talk,status:'pending',at:Date.now()};saveJob(j);addEvent(`Görsel hazırlanıyor: ${j.label}`);trackImage(j);return{ok:true,not:'görsel hazır olunca sohbete bağlantı gelecek'}}},
+{name:'en_iyi_paylasim_saati',description:'Önümüzdeki 7 gün için Instagram’da en iyi paylaşım saatlerini Metricool’dan getirir.',inputSchema:{type:'object',properties:{}},
+ execute:async()=>{const mcp=await getMcp();if(!mcp)throw new Error('Uygulama bağlantısı yok');const n=new Date(),e=new Date(n);e.setDate(e.getDate()+7);
+  const r=pl(await mcp.callTool(MC,'getBestTimeToPostByNetwork',{brandId:BRAND,fromDate:ymd(n)+'T00:00:00+03:00',toDate:ymd(e)+'T23:59:59+03:00',timezone:'Europe/Istanbul',socialNetwork:'instagram'}));
+  const s=typeof r==='string'?r:JSON.stringify(r);return s.slice(0,3000)}},
+{name:'paylasim_planla',description:'Instagram paylaşımını Metricool’a planlar. Bu araç hemen paylaşmaz: sohbette kullanıcıya onay kartı gösterir, kullanıcı Onayla’ya basarsa planlanır. Instagram için medya_url (herkese açık görsel ya da video dosyası adresi) şarttır; yoksa kullanıcıdan iste. tarih: YYYY-MM-DDTHH:MM (İstanbul saati), gelecekte olmalı.',
+ inputSchema:{type:'object',properties:{metin:{type:'string',maxLength:2200},medya_url:{type:'string'},tarih:{type:'string'},tur:{type:'string',enum:['POST','REEL','STORY']}},required:['metin','medya_url','tarih','tur']},
+ execute:({metin,medya_url,tarih,tur})=>{if(!/^https:\/\//.test(String(medya_url)))throw new Error('medya_url https ile başlamalı');if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(String(tarih)))throw new Error('tarih biçimi YYYY-MM-DDTHH:MM olmalı');
+  const c={id:newId('c'),role:'confirm',desk:'instagram',at:Date.now(),state:'bekliyor',post:{metin:String(metin),medya_url:String(medya_url),tarih:String(tarih).slice(0,16),tur:['POST','REEL','STORY'].includes(tur)?tur:'POST'},text:'Paylaşım onayı'};
+  msgs=[...msgs,c];putMsg(c);renderMsgs();return{ok:true,not:'kullanıcıya onay kartı gösterildi; onaylarsa planlanacak'}}}];
+TOOLS.push(...MEDIA_TOOLS);
+async function confirmPost(id,yes){
+ const c=msgs.find(m=>m.id===id);if(!c||c.state!=='bekliyor')return;
+ const upd=st=>{const n={...c,state:st};msgs=msgs.map(m=>m.id===id?n:m);putMsg(n);renderMsgs();return n};
+ if(!yes){upd('vazgeçildi');return}
+ upd('gönderiliyor');const mcp=await getMcp();if(!mcp){upd('bekliyor');addEvent('Metricool bağlantısı bu görünümde yok.');return}
+ const P=c.post,info={providers:[{network:'instagram'}],text:P.metin,media:[P.medya_url],publicationDate:{dateTime:P.tarih+':00',timezone:'Europe/Istanbul'},autoPublish:true,draft:false,instagramData:{type:P.tur}};
+ try{const r=pl(await mcp.callTool(MC,'createScheduledPost',{blogId:BRAND,date:P.tarih+':00+03:00',info:JSON.stringify(info)}));upd('planlandı');
+  const u=httpsIn(r,/metricool/i);postAgent('instagram',`Paylaşım planlandı: ${P.tarih.replace('T',' ')}.`,u?{url:u,label:'Metricool’da aç'}:null)}
+ catch(e){upd('bekliyor');postAgent('instagram','Paylaşım planlanamadı: '+(e?.message||'bilinmeyen hata').slice(0,200))}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ok]');if(b)confirmPost(b.dataset.ok,b.dataset.v==='1')});
+
 /* ---------- storage ---------- */
 const LK='ajanevi-projects';
 function local(){try{return JSON.parse(localStorage.getItem(LK)||'[]')}catch{return[]}}
@@ -444,6 +527,7 @@ items=local();render();
  let d=null;try{d=await window.claude?.use?.('db')}catch{}
  if(!d)return;
  db=d;const to=setTimeout(()=>{},10000);
+ db.collection('medya').get().then(s=>{pendingMedia=s.docs.map(x=>({...x.data(),id:x.id})).filter(j=>j.status==='pending'&&Date.now()-j.at<6*3600000);resume()}).catch(()=>{});
  db.collection('sohbet').onSnapshot(s=>{const got=s.docs.map(x=>({...x.data(),id:x.id})),ids=new Set(got.map(m=>m.id));msgs=[...got,...msgs.filter(m=>!ids.has(m.id)&&Date.now()-m.at<15000)];renderMsgs()},()=>{});
  db.collection('projects').onSnapshot(s=>{clearTimeout(to);items=s.docs.map(x=>({...x.data(),id:x.id}));render();resume()},
   ()=>{clearTimeout(to)});
