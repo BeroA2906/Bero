@@ -132,6 +132,7 @@ input{flex:1 1 220px}
 .job select{min-height:36px;padding:4px 8px;font-size:14px}
 @media(max-width:900px){.main,.stage{grid-template-columns:minmax(0,1fr)}.chat{height:min(80vh,640px)}}
 @media(max-width:720px){.lb{font-size:10.5px;padding:3px 6px}.lb.ag .jb{font-size:9px}.board{grid-template-columns:minmax(0,1fr)}.hint{display:none}.lb.rm{display:none}.stage .scene{height:clamp(440px,130vw,560px)}.bub{max-width:170px}}
+.vid{display:block;width:100%;max-width:260px;border-radius:10px;margin:8px 0;background:#000}
 </style>
 </head>
 <body>
@@ -346,7 +347,7 @@ function renderMsgs(){
   if(m.role==='event')return `<div class="ev">${esc(m.text)}</div>`;
   if(m.role==='confirm'){const P=m.post||{};return `<div class="cfm"><b>Instagram paylaşımı planlansın mı?</b><div class="small2">${esc((P.tarih||'').replace('T',' '))} · ${esc(P.tur||'')}</div><div class="pt">${esc(P.metin||'')}</div><div class="small2">Medya: ${esc(P.medya_url||'')}</div>${m.state==='bekliyor'?`<div class="cb"><button type="button" data-ok="${esc(m.id)}" data-v="1">Onayla ve planla</button><button type="button" data-ok="${esc(m.id)}" data-v="0">Vazgeç</button></div>`:`<div class="small2">Durum: ${esc(m.state||'')}</div>`}</div>`}
   if(m.role==='user')return `<div class="m u">${esc(m.text)}<span class="t">${esc(hm(m.at))}</span></div>`;
-  return `<div class="m a"><span class="n" style="color:${d?d.shirt:'#9aa7b3'}">${esc(d?d.name:'')}</span>${esc(m.text)}${m.link&&/^https:\/\//.test(m.link.url||'')?`<a class="lk" href="${esc(m.link.url)}">${esc(m.link.label||'Aç')}</a>`:''}<span class="t">${esc(hm(m.at))}${m.err?' · yanıt tamamlanamadı':''}</span></div>`}).join('');
+  return `<div class="m a"><span class="n" style="color:${d?d.shirt:'#9aa7b3'}">${esc(d?d.name:'')}</span>${esc(m.text)}${m.video&&/^videos\/[\w.-]+\.mp4$/.test(m.video)?`<video class="vid" src="${esc(m.video)}" controls playsinline preload="metadata"></video>`:''}${m.link&&/^https:\/\//.test(m.link.url||'')?`<a class="lk" href="${esc(m.link.url)}">${esc(m.link.label||'Aç')}</a>`:''}<span class="t">${esc(hm(m.at))}${m.err?' · yanıt tamamlanamadı':''}</span></div>`}).join('');
  if(streaming){const d=D.find(x=>x.id===streaming.desk);h+=`<div class="m a" id="live"><span class="n" style="color:${d.shirt}">${esc(d.name)}</span><span id="livet">${streaming.text?esc(streaming.text):'<span class="typing"><i></i><i></i><i></i></span>'}</span></div>`}
  box.innerHTML=h;if(near||streaming)box.scrollTop=box.scrollHeight;
 }
