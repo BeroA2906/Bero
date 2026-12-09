@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ajan Evi</title>
-<meta name="claude:search" content="Ajan Evi, yapay zekâ ajanlarının masalarında çalıştığı izometrik 3B bir dijital ofis. Odalar departmanlara ayrılmış; çalışan ajanın altı yeşil parlar ve üstünde ne yaptığını söyleyen bir konuşma balonu çıkar. Bir odaya ya da ajana tıklayınca kamera yaklaşır ve ajanın görevi, durumu ve işleri açılır. Komut panelinden yazılan komutu yönetici masalara böler ve panoya yazar; altta Yapılacak, Yapılıyor ve Bitti sütunlu bir proje panosu vardır. Sanal ofis, ajan karargâhı, kanban.">
+<meta name="claude:search" content="Ajan Evi, yapay zekâ ajanlarının masalarında çalıştığı izometrik 3B bir dijital ofis. Odalar departmanlara ayrılmış; çalışan ajanın altı yeşil parlar ve üstünde ne yaptığını söyleyen bir konuşma balonu çıkar. Bir odaya ya da ajana tıklayınca kamera yaklaşır ve ajanın görevi, durumu ve işleri açılır. Yanındaki sohbet panelinden yöneticiyle ya da herhangi bir ajanla anlık yazışılır; istenen işler panoya eklenir; altta Yapılacak, Yapılıyor ve Bitti sütunlu bir proje panosu vardır. Sanal ofis, ajan karargâhı, kanban.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -78,71 +78,83 @@ input{flex:1 1 220px}
 .btn{font:600 16px Inter,sans-serif;padding:10px 18px;border-radius:6px;border:0;background:var(--acc);color:#fff;min-height:44px;cursor:pointer}
 .btn:focus-visible{outline:3px solid var(--ink)}
 .empty{color:var(--mut);font-size:14px}
-.cmd{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;margin-top:16px;background:#141b22;color:#eef2f5;border-radius:12px;padding:20px}
-.cmd h2{color:#fff}
-.cmd .small{color:#9aa7b3}
-.cmd textarea{width:100%;font:16px/1.45 Inter,sans-serif;padding:12px;border-radius:8px;border:1px solid #2f3c48;background:#0b1015;color:#fff;resize:vertical;min-height:96px;margin-top:10px}
-.cmd textarea:focus-visible,.cmd select:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
-.cmd select{background:#0b1015;color:#fff;border-color:#2f3c48;flex:1 1 0;min-width:150px}
-.crow{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.pre{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.pre button{font:500 14px Inter,sans-serif;padding:8px 12px;border-radius:99px;border:1px solid #2f3c48;background:transparent;color:#cfd8e0;cursor:pointer;min-height:40px;text-align:start}
-.pre button:hover{border-color:var(--acc);color:#fff}
-#log{max-height:360px;overflow:auto;margin-top:8px}
-.le{border-top:1px solid #26323d;padding:12px 0}
-.le .m{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:#8d9aa6}
-.le .q{font-weight:600;margin:4px 0;overflow-wrap:anywhere}
-.le .a{white-space:pre-wrap;color:#cfd8e0;font-size:15px;overflow-wrap:anywhere}
-.le .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.le .acts button,.le .acts a{font:500 13px Inter,sans-serif;padding:6px 10px;border-radius:6px;border:1px solid #2f3c48;background:transparent;color:#cfd8e0;cursor:pointer;text-decoration:none;min-height:34px;display:inline-flex;align-items:center}
-.st-run{color:#86efac}.st-err{color:#fca5a5}
-@media(max-width:900px){.main,.cmd{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:720px){.board{grid-template-columns:minmax(0,1fr)}.hint{display:none}.lb.rm{display:none}.scene{height:clamp(380px,105vw,520px)}.bub{max-width:170px}}
+.stage{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:16px}
+.stage .scene{height:clamp(480px,74vh,700px)}
+.chat{display:flex;flex-direction:column;height:clamp(480px,74vh,700px);background:#121920;color:#eef2f5;border-radius:12px;overflow:hidden}
+.ch{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid #26323d}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 17px/1 "Space Grotesk",sans-serif;color:#fff;flex:none}
+.ch .who{flex:1}
+.ch b{display:block;font:700 17px/1.2 "Space Grotesk",sans-serif}
+.ch .s{display:flex;align-items:center;gap:6px;font-size:13px;color:#9aa7b3}
+.ch .clr{font:500 13px Inter,sans-serif;background:none;border:1px solid #2f3c48;color:#cfd8e0;border-radius:8px;padding:6px 10px;min-height:36px;cursor:pointer}
+.to{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;border-bottom:1px solid #26323d;scrollbar-width:none}
+.to button{flex:none;font:500 13px Inter,sans-serif;padding:7px 12px;border-radius:99px;border:1px solid #2f3c48;background:transparent;color:#cfd8e0;cursor:pointer;min-height:36px}
+.to button[aria-pressed=true]{background:#eef2f5;color:#121920;border-color:#eef2f5}
+.msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:86%;padding:9px 13px 7px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.45}
+.m.u{align-self:flex-end;background:var(--acc);color:#fff;border-bottom-right-radius:5px}
+.m.a{align-self:flex-start;background:#222c36;border-bottom-left-radius:5px}
+.m .n{display:block;font:600 13px Inter,sans-serif;margin-bottom:2px}
+.m .t{display:block;text-align:end;font-size:11px;opacity:.7;margin-top:2px}
+.ev{align-self:center;font-size:13px;color:#86efac;background:#15261c;padding:5px 12px;border-radius:99px;text-align:center}
+.typing{display:inline-flex;gap:4px;padding:4px 0}
+.typing i{width:7px;height:7px;border-radius:50%;background:#9aa7b3;animation:bl 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bl{0%,80%,100%{opacity:.3}40%{opacity:1}}
+.hello{margin:auto 0 0;color:#cfd8e0}
+.hello p{margin:0 0 10px}
+.sugg{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.sugg button{font:500 14px Inter,sans-serif;padding:9px 13px;border-radius:14px;border:1px solid #2f3c48;background:transparent;color:#eef2f5;cursor:pointer;text-align:start}
+.sugg button:hover,.to button:hover{border-color:var(--acc)}
+.cf{display:flex;gap:8px;align-items:flex-end;padding:12px;border-top:1px solid #26323d;margin:0}
+.cf textarea{flex:1;resize:none;height:46px;max-height:140px;font:16px/1.4 Inter,sans-serif;padding:12px 16px;border-radius:23px;border:1px solid #2f3c48;background:#0a0f14;color:#fff}
+.cf textarea:focus-visible,.to button:focus-visible,.sugg button:focus-visible,.send:focus-visible,.ch .clr:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.send{width:46px;height:46px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:18px;cursor:pointer;flex:none}
+.jobs h2{margin-bottom:4px}
+.job{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.job .tt{font-weight:600;overflow-wrap:anywhere}
+.job.dn .tt{text-decoration:line-through;color:var(--mut)}
+.job select{min-height:36px;padding:4px 8px;font-size:14px}
+@media(max-width:900px){.main,.stage{grid-template-columns:minmax(0,1fr)}.chat{height:min(80vh,640px)}}
+@media(max-width:720px){.board{grid-template-columns:minmax(0,1fr)}.hint{display:none}.lb.rm{display:none}.stage .scene{height:clamp(360px,100vw,500px)}.bub{max-width:170px}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header class="top">
-<div><h1>Ajan Evi</h1><p>Yapay zekâ ajanlarının çalıştığı dijital ofis. Bir odaya ya da ajana tıkla.</p></div>
+<div><h1>Ajan Evi</h1><p>Yapay zekâ ajanlarının çalıştığı dijital ofis. Bir ajana tıkla ve yanındaki panelden onunla konuş.</p></div>
 <div class="chips" id="sum"></div>
 </header>
 
+<div class="stage">
 <section class="scene" id="scene" aria-label="3B ofis görünümü">
 <div id="lbl"></div>
 <div class="nogl" id="nogl">Bu tarayıcı 3B görünümü açamadı. Aşağıdaki oda düğmeleriyle masalara ulaşabilirsin.</div>
 <div class="hint">Sürükle: döndür. Tekerlek ya da iki parmak: yakınlaş.</div>
 <div class="ctl"><button id="zo" aria-label="Uzaklaş">−</button><button id="zi" aria-label="Yakınlaş">+</button><button class="w" id="home">Tüm ofis</button></div>
 </section>
-<nav class="rooms" id="rooms" aria-label="Odalar"></nav>
-
-<section class="cmd" aria-label="Komut paneli">
-<div>
-<h2>Komut paneli</h2>
-<p class="small">Komutunu yaz, masayı seç. Yönetici işi masalara böler, panoya yazar; ilgili ajanlar ofiste çalışmaya başlar.</p>
-<form id="cf">
-<label for="ct" hidden>Komut</label>
-<textarea id="ct" maxlength="600" placeholder="ör. Bu hafta için 3 Instagram paylaşımı planla, web sitesinin iletişim bilgilerini de kontrol ettir" required></textarea>
-<div class="crow"><label for="cd" hidden>Masa</label><select id="cd"></select><button class="btn" type="submit" id="cs">Gönder</button></div>
-<div class="pre" id="pre"></div>
-<p class="small" style="margin:10px 0 0">Sayfa kod yazamaz, siteye ya da Instagram’a bir şey göndermez; o işler için komutu Claude Code’da çalıştır.</p>
-</form>
-</div>
-<div><h3 style="color:#fff">Komut geçmişi</h3><div id="log"></div></div>
+<section class="chat" aria-label="Sohbet">
+<div class="ch"><div class="av" id="cav"></div><div class="who"><b id="cname"></b><span class="s" id="cst"></span></div><button type="button" class="clr" id="cclr">Temizle</button></div>
+<div class="to" id="to" aria-label="Kiminle konuşuyorsun"></div>
+<div class="msgs" id="msgs" aria-live="polite"></div>
+<form class="cf" id="cform"><label for="ci" hidden>Mesaj</label><textarea id="ci" rows="1" maxlength="1200" placeholder="Mesaj yaz…"></textarea><button class="send" id="csend" type="submit" aria-label="Gönder">➤</button></form>
 </section>
+</div>
+<nav class="rooms" id="rooms" aria-label="Odalar"></nav>
 
 <section class="main">
 <aside class="panel" id="det" aria-live="polite"></aside>
-<div>
-<h2>Proje panosu</h2>
-<p class="small" id="store">Kayıt yükleniyor…</p>
+<div class="jobs">
+<h2>İşler</h2>
+<p class="small" id="store" style="margin:0">Kayıt yükleniyor…</p>
 <form id="add">
 <label for="nt" hidden>Yeni iş</label>
-<input id="nt" placeholder="Yeni iş, ör. Ürün fotoğrafı çekimi" maxlength="120" required>
+<input id="nt" placeholder="Elle iş ekle" maxlength="120" required>
 <label for="nd" hidden>Masa</label>
 <select id="nd"></select>
 <button class="btn" type="submit">Ekle</button>
 </form>
-<div class="board" id="board"></div>
+<div id="board" style="margin-top:12px"></div>
 </div>
 </section>
 </div>
@@ -168,19 +180,20 @@ const D=[
 const COLS=[['todo','Yapılacak'],['doing','Yapılıyor'],['done','Bitti']];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
-let sel='yonetici',selRoom=null,items=[],db=null,busy=null,cmds=[];const live={};
+let sel='yonetici',selRoom=null,items=[],db=null,busy=null;
 const ig={state:'snap',at:'9 Aralık 2026',followers:2,following:3,content:0,reach:0,inter:0,gained:0,lost:0,sched:null,err:''};
 const web={msg:'9 Aralık 2026 kontrolü: alan adı çözümlenemedi (sunucu bulunamadı). Adres doğruysa siteye bu ortamdan erişime izin verilmesi gerekebilir.'};
 const fmt=n=>n==null?'–':Number(n).toLocaleString('tr-TR');
 const doing=id=>items.filter(i=>i.desk===id&&i.col==='doing');
 
 function deskStatus(d){
+ if(busy&&busy.desk===d.id)return['run','Konuşuyor'];
  if(d.id==='instagram')return ig.state==='live'?['ok','Canlı veri']:ig.state==='err'?['bad','Bağlantı sorunu']:['warn','Son kayıt: '+ig.at];
  if(d.id==='web')return['bad','Erişilemedi'];
  const n=doing(d.id).length;return n?['run',n+' iş sürüyor']:['','Boşta'];
 }
 function bubble(d){
- if(busy&&busy.desk===d.id)return 'Komut alındı: '+busy.text.slice(0,60)+(busy.text.length>60?'…':'');
+ if(busy&&busy.desk===d.id)return 'Seninle konuşuyor…';
  const w=doing(d.id);if(w.length)return w[0].title+' üzerinde çalışıyor';
  if(d.id!==sel)return null;
  if(d.id==='instagram')return 'Takipçi '+fmt(ig.followers)+', son 30 günde '+fmt(ig.content)+' içerik';
@@ -207,17 +220,17 @@ function detail(){
  $('det').innerHTML=h;
 }
 function board(){
- $('board').innerHTML=COLS.map(([k,n],ci)=>{const L=items.filter(i=>i.col===k).sort((a,b)=>(b.at||0)-(a.at||0));
- return `<div class="col"><h3>${n}<span>${L.length}</span></h3>${L.length?L.map(i=>{const d=D.find(x=>x.id===i.desk);return `<div class="item"><div class="tt">${esc(i.title)}</div><div class="row"><span class="tag">${esc(d?d.name:'Masa yok')}</span><span class="sp"></span>${ci>0?`<button class="ib" data-mv="${esc(i.id)}" data-to="${COLS[ci-1][0]}" aria-label="Geri al">←</button>`:''}${ci<2?`<button class="ib" data-mv="${esc(i.id)}" data-to="${COLS[ci+1][0]}" aria-label="İleri taşı">→</button>`:''}<button class="ib" data-del="${esc(i.id)}" aria-label="Sil">×</button></div></div>`}).join(''):'<p class="empty">Boş</p>'}</div>`}).join('');
+ const ord={doing:0,todo:1,done:2},L=items.slice().sort((a,b)=>ord[a.col]-ord[b.col]||(b.at||0)-(a.at||0));
+ $('board').innerHTML=L.length?L.map(i=>{const d=D.find(x=>x.id===i.desk);return `<div class="job${i.col==='done'?' dn':''}"><i class="dot ${i.col==='doing'?'run':i.col==='done'?'ok':''}"></i><div><div class="tt">${esc(i.title)}</div><div class="small">${esc(d?d.name:'Masa yok')}</div></div><select data-col="${esc(i.id)}" aria-label="Durum">${COLS.map(([k,n])=>`<option value="${k}"${k===i.col?' selected':''}>${n}</option>`).join('')}</select><button class="ib" data-del="${esc(i.id)}" aria-label="Sil">×</button></div>`}).join(''):'<p class="empty">Henüz iş yok. Sohbette bir iş iste ya da elle ekle.</p>';
 }
 let labelsDirty=true;
-function render(){chips();detail();board();renderLog();labelsDirty=true}
+function render(){chips();detail();board();renderChat();labelsDirty=true}
 $('nd').innerHTML=D.map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join('');
 
 /* ---------- 3D scene ---------- */
 const sc=$('scene'),T=window.THREE;let G=null;
 const cam={az:Math.PI/4,el:0.68,tx:0,tz:0,zoom:1,goal:null};
-function pick(id){sel=id;const d=D.find(x=>x.id===id);selRoom=d.room;focus(d.room);render()}
+function pick(id){sel=id;talk=id;const d=D.find(x=>x.id===id);selRoom=d.room;focus(d.room);render()}
 function focus(rid){const r=R.find(x=>x.id===rid);selRoom=rid||null;cam.goal=r?{tx:r.x+r.w/2,tz:r.z+r.d/2,zoom:Math.min(2.2,18/Math.max(r.w,r.d))}:{tx:0,tz:0,zoom:1}}
 if(T){try{G=build()}catch(e){G=null}}
 if(!G)$('nogl').style.display='grid';
@@ -310,52 +323,79 @@ $('zi').onclick=()=>{cam.goal={tx:cam.tx,tz:cam.tz,zoom:Math.min(4,cam.zoom*1.3)
 $('zo').onclick=()=>{cam.goal={tx:cam.tx,tz:cam.tz,zoom:Math.max(0.6,cam.zoom/1.3)}};
 $('home').onclick=()=>{focus(null);render()};
 
-/* ---------- command panel ---------- */
-const PRE=['Instagram hesabının son durumunu özetle ve bu hafta için 3 paylaşım fikri ekle','Web sitesi için kontrol listesi hazırla ve web masasına ver','Yeni ürün sayfası için yazılım ekibine iş planı çıkar'];
-$('cd').innerHTML=`<option value="yonetici">Yönetici dağıtsın</option>`+D.filter(d=>d.id!=='yonetici').map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join('');
-$('pre').innerHTML=PRE.map((t,i)=>`<button type="button" data-pre="${i}">${esc(t)}</button>`).join('');
-const tm=t=>new Date(t).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-function renderLog(){
- const L=cmds.slice().sort((a,b)=>b.at-a.at).slice(0,30);
- $('log').innerHTML=L.length?L.map(c=>{const d=D.find(x=>x.id===c.desk),a=live[c.id]??c.answer??'',st=c.status==='isleniyor'?'<span class="st-run">işleniyor…</span>':c.status==='hata'?'<span class="st-err">yanıt alınamadı</span>':'';
- return `<div class="le"><div class="m"><span>${esc(tm(c.at))}</span><span>${esc(d?d.name:'')}</span>${st}</div><div class="q">${esc(c.text)}</div>${a?`<div class="a">${esc(a)}</div>`:''}<div class="acts"><button type="button" data-cc="${esc(c.id)}">Claude Code komutunu kopyala</button><a href="https://claude.ai/code">Claude Code’u aç</a></div></div>`}).join(''):'<p class="small">Henüz komut yok. İlk komutunu ver.</p>';
+/* ---------- live chat ---------- */
+let talk='yonetici',msgs=[],streaming=null,ctrl=null,clearArm=0;
+const SUG=['Bugün ofiste neler oluyor?','Instagram hesabımız ne durumda?','Bu hafta için 3 paylaşım fikri ver ve Instagram masasına ekle','Web sitesi için neleri kontrol etmeliyiz?'];
+const newId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const hm=t=>new Date(t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+function chatHead(){
+ const d=D.find(x=>x.id===talk),[c,t]=deskStatus(d);
+ $('cav').style.background=d.shirt;$('cav').textContent=d.name[0];$('cname').textContent=d.name;
+ $('cst').innerHTML=`<i class="dot ${c}"></i>${esc(streaming?'yazıyor…':t)}`;
+ $('to').innerHTML=D.map(x=>`<button type="button" data-talk="${x.id}" aria-pressed="${x.id===talk}">${esc(x.name)}</button>`).join('');
+ $('csend').innerHTML=streaming?'■':'➤';$('csend').setAttribute('aria-label',streaming?'Durdur':'Gönder');
+ $('cclr').textContent=clearArm?'Emin misin?':'Temizle';
 }
-async function putCmd(c){if(db){try{await db.collection('komutlar').doc(c.id).set(c)}catch{}}else{try{localStorage.setItem('ajanevi-cmds',JSON.stringify(cmds.slice(-30)))}catch{}}}
-const deskIds=D.map(d=>d.id);
+function renderMsgs(){
+ const box=$('msgs'),near=box.scrollHeight-box.scrollTop-box.clientHeight<80;
+ const L=msgs.slice().sort((a,b)=>a.at-b.at).slice(-80);
+ let h=L.length?'':`<div class="hello"><p>Merhaba, ben ${esc(D.find(x=>x.id===talk).name)}. Bana ne istersen yazabilirsin.</p><div class="sugg">${SUG.map((s,i)=>`<button type="button" data-sug="${i}">${esc(s)}</button>`).join('')}</div></div>`;
+ h+=L.map(m=>{const d=D.find(x=>x.id===m.desk);
+  if(m.role==='event')return `<div class="ev">${esc(m.text)}</div>`;
+  if(m.role==='user')return `<div class="m u">${esc(m.text)}<span class="t">${esc(hm(m.at))}</span></div>`;
+  return `<div class="m a"><span class="n" style="color:${d?d.shirt:'#9aa7b3'}">${esc(d?d.name:'')}</span>${esc(m.text)}<span class="t">${esc(hm(m.at))}${m.err?' · yanıt tamamlanamadı':''}</span></div>`}).join('');
+ if(streaming){const d=D.find(x=>x.id===streaming.desk);h+=`<div class="m a" id="live"><span class="n" style="color:${d.shirt}">${esc(d.name)}</span><span id="livet">${streaming.text?esc(streaming.text):'<span class="typing"><i></i><i></i><i></i></span>'}</span></div>`}
+ box.innerHTML=h;if(near||streaming)box.scrollTop=box.scrollHeight;
+}
+function renderChat(){chatHead();renderMsgs()}
+async function putMsg(m){if(db){try{await db.collection('sohbet').doc(m.id).set(m)}catch{}}else{try{localStorage.setItem('ajanevi-chat',JSON.stringify(msgs.slice(-80)))}catch{}}}
+function addEvent(text){const m={id:newId('e'),role:'event',text,desk:talk,at:Date.now()};msgs=[...msgs,m];renderMsgs();putMsg(m)}
+const deskIds=D.map(d=>d.id),colName={todo:'Yapılacak',doing:'Yapılıyor',done:'Bitti'};
 const TOOLS=[
 {name:'gorevleri_listele',description:'Proje panosundaki tüm işleri döndürür (id, başlık, masa, sütun).',inputSchema:{type:'object',properties:{}},execute:()=>items.map(i=>({id:i.id,title:i.title,desk:i.desk,col:i.col}))},
 {name:'gorev_ekle',description:'Panoya yeni iş ekler. col: todo (yapılacak), doing (yapılıyor), done (bitti).',inputSchema:{type:'object',properties:{title:{type:'string',maxLength:120},desk:{type:'string',enum:deskIds},col:{type:'string',enum:['todo','doing','done']}},required:['title','desk','col']},
- execute:({title,desk,col})=>{if(!deskIds.includes(desk))throw new Error('Bilinmeyen masa');const i={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:String(title).slice(0,120),desk,col:['todo','doing','done'].includes(col)?col:'todo',at:Date.now()};items=[...items,i];render();put(i);return{id:i.id}}},
+ execute:({title,desk,col})=>{if(!deskIds.includes(desk))throw new Error('Bilinmeyen masa');const i={id:newId('p'),title:String(title).slice(0,120),desk,col:colName[col]?col:'todo',at:Date.now()};items=[...items,i];render();put(i);addEvent(`Panoya eklendi: ${i.title} (${D.find(d=>d.id===desk).name}, ${colName[i.col]})`);return{id:i.id}}},
 {name:'gorev_tasi',description:'Bir işi başka sütuna taşır.',inputSchema:{type:'object',properties:{id:{type:'string'},col:{type:'string',enum:['todo','doing','done']}},required:['id','col']},
- execute:({id,col})=>{const i=items.find(x=>x.id===id);if(!i)throw new Error('İş bulunamadı');const n={...i,col,at:Date.now()};items=items.map(x=>x.id===id?n:x);render();put(n);return{ok:true}}},
-{name:'instagram_durumu',description:'@market_boru_profil_ltd hesabının sayfadaki son rakamlarını döndürür (son 30 gün).',inputSchema:{type:'object',properties:{}},execute:()=>({kaynak:ig.state==='live'?'Metricool canlı':'kayıt '+ig.at,takipci:ig.followers,takip_edilen:ig.following,icerik_30g:ig.content,erisim_30g:ig.reach,etkilesim_30g:ig.inter,planli_paylasim:ig.sched})}];
+ execute:({id,col})=>{const i=items.find(x=>x.id===id);if(!i||!colName[col])throw new Error('İş bulunamadı');const n={...i,col,at:Date.now()};items=items.map(x=>x.id===id?n:x);render();put(n);addEvent(`${i.title}: ${colName[col]}`);return{ok:true}}},
+{name:'instagram_durumu',description:'@market_boru_profil_ltd hesabının sayfadaki son rakamlarını döndürür (son 30 gün).',inputSchema:{type:'object',properties:{}},execute:()=>({kaynak:ig.state==='live'?'Metricool canlı':'kayıt '+ig.at,takipci:ig.followers,takip_edilen:ig.following,icerik_30g:ig.content,erisim_30g:ig.reach,etkilesim_30g:ig.inter,planli_paylasim:ig.sched})},
+{name:'web_durumu',description:'sacmarket.com.tr için sayfadaki son kontrol sonucunu döndürür.',inputSchema:{type:'object',properties:{}},execute:()=>({site:'sacmarket.com.tr',sonuc:web.msg})}];
 let sampleFn;const getSample=async()=>{if(sampleFn===undefined){try{sampleFn=await window.claude?.use?.('sample')}catch{sampleFn=null}sampleFn=sampleFn||null}return sampleFn};
-function prompt(text,desk){const t=D.find(d=>d.id===desk);
- return `Sen "Ajan Evi" adlı dijital ofisin yöneticisisin. Kullanıcı Türkçe bir komut verdi.
-Masalar:
-${D.map(d=>`- ${d.id}: ${d.name}. ${d.role}`).join('\n')}
-
-Yapabildiklerin yalnızca şunlar: panodaki işleri okumak (gorevleri_listele), panoya iş eklemek (gorev_ekle), işleri sütunlar arasında taşımak (gorev_tasi) ve Instagram rakamlarını okumak (instagram_durumu). Kod yazamaz, web sitesine erişemez, Instagram'a paylaşım yapamazsın. Böyle işler için ilgili masaya iş ekle ve kullanıcıya bunun Claude Code'da yapılacağını söyle.
-Önce panoyu listele, aynı işi iki kez ekleme. Komutu uygun masalara böl: hemen başlanacak işi "doing", sonraki adımları "todo" olarak ekle. İş başlıkları kısa ve somut olsun (en fazla 80 karakter).
-Komutun gönderildiği masa: ${t.name}${desk==='yonetici'?' (işi masalara sen dağıt)':' (işleri öncelikle bu masaya ver)'}.
-Yanıtın Türkçe ve kısa olsun: ne yaptığın (eklediğin ya da taşıdığın işler, masalarıyla) ve kullanıcının atacağı bir sonraki adım. Rakam uydurma; Instagram için yalnızca instagram_durumu'nun verdiğini kullan. Markdown başlığı ya da tablo kullanma.
-
-Komut: «${text}»`}
-$('cf').addEventListener('submit',async e=>{e.preventDefault();const text=$('ct').value.trim(),desk=$('cd').value;if(!text||busy)return;
- const c={id:'k'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),text:text.slice(0,600),desk,at:Date.now(),status:'isleniyor',answer:''};
- cmds=[...cmds,c];busy={desk,text:c.text};$('ct').value='';$('cs').disabled=true;$('cs').textContent='İşleniyor…';sel=desk;focus(D.find(d=>d.id===desk).room);render();putCmd(c);
- const fin=(status,answer)=>{delete live[c.id];const n={...c,status,answer};cmds=cmds.map(x=>x.id===c.id?n:x);busy=null;$('cs').disabled=false;$('cs').textContent='Gönder';if(desk==='yonetici')focus(null);render();putCmd(n)};
+function persona(desk){const d=D.find(x=>x.id===desk);
+ return `Sen "Ajan Evi" adlı dijital ofiste ${d.name} olarak çalışıyorsun. Görevin: ${d.role}
+Kullanıcı (ofisin sahibi) seninle anlık sohbet ediyor. Doğal, sıcak ve kısa yaz: çoğunlukla 1-4 cümle, gerekirse kısa bir madde listesi. Türkçe yaz. Markdown başlığı, tablo ya da kalın yazı kullanma.
+Ofisteki masalar:
+${D.map(x=>`- ${x.id}: ${x.name}. ${x.role}`).join('\n')}
+Araçların: gorevleri_listele, gorev_ekle, gorev_tasi, instagram_durumu, web_durumu. Kullanıcı bir iş isterse önce panoyu listele, aynı işi iki kez ekleme, işi uygun masaya ekle (hemen başlanacaksa doing). Sadece sohbet ediyorsa araç kullanma.
+Kod yazamaz, web sitesine erişemez, Instagram'a paylaşım yapamazsın. Böyle bir şey istenirse işi panoya ekle ve bunun Claude Code'da yapılacağını söyle. Rakam uydurma; Instagram ve site için yalnızca araçların verdiğini kullan.`}
+function history(text){
+ const L=msgs.filter(m=>m.role==='user'||m.role==='assistant').sort((a,b)=>a.at-b.at).slice(-16).map(m=>({role:m.role,content:m.role==='assistant'?`[${(D.find(x=>x.id===m.desk)||{}).name||''}] ${m.text}`:m.text}));
+ L.pop();while(L.length&&L[0].role!=='user')L.shift();
+ const out=[];for(const m of L){const p=out[out.length-1];if(p&&p.role===m.role)p.content+='\n'+m.content;else out.push({...m})}
+ if(out.length&&out[out.length-1].role==='user')out.push({role:'assistant',content:'Tamam.'});
+ out.push({role:'user',content:persona(talk)+'\n\nKullanıcının yeni mesajı: «'+text+'»'});return out;
+}
+async function send(text){
+ text=text.trim().slice(0,1200);if(!text||streaming)return;
+ const desk=talk,u={id:newId('m'),role:'user',text,desk,at:Date.now()};msgs=[...msgs,u];putMsg(u);
+ $('ci').value='';grow();busy={desk,text};streaming={desk,text:''};sel=desk;labelsDirty=true;renderChat();detail();
+ const done=(text,err)=>{const a={id:newId('m'),role:'assistant',text:text||'…',desk,at:Date.now(),...(err?{err:1}:{})};msgs=[...msgs,a];streaming=null;busy=null;ctrl=null;render();putMsg(a)};
  const smp=await getSample();
- if(!smp){fin('bitti','Claude bağlantısı bu görünümde yok. Komut kaydedildi; Claude Code’da çalıştırmak için komutu kopyala.');return}
- try{const r=await smp(prompt(c.text,desk),{tools:TOOLS,cache:false,onText:({text})=>{live[c.id]=text;renderLog()}});fin('bitti',r.text)}
- catch(err){fin('hata',err?.code==='rate_limited'?'Çok sık komut gönderildi, biraz bekleyip tekrar dene.':err?.code==='not_granted'?'Claude’a erişim izni verilmedi. Komut kaydedildi.':(err?.text||'Yanıt alınamadı, tekrar dene.'))}
+ if(!smp){done('Şu an Claude’a bu görünümden bağlanamıyorum. Mesajın kaydedildi; Claude Code’da devam edebilirsin.',1);return}
+ ctrl=new AbortController();
+ try{const r=await smp(history(text),{tools:TOOLS,cache:false,signal:ctrl.signal,onText:({text})=>{if(!streaming)return;streaming.text=text;const e=$('livet');if(e){e.textContent=text;$('msgs').scrollTop=$('msgs').scrollHeight}}});done(r.text)}
+ catch(err){const partial=err?.text||streaming?.text||'';done(err?.name==='AbortError'||ctrl?.signal.aborted?(partial||'Durduruldu.'):err?.code==='rate_limited'?'Çok hızlı yazıyoruz, birkaç saniye sonra tekrar dener misin?':err?.code==='not_granted'?'Claude’u kullanma izni verilmedi.':(partial||'Yanıt alınamadı, tekrar dener misin?'),1)}
+}
+const grow=()=>{const t=$('ci');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,140)+'px'};
+$('ci').addEventListener('input',grow);
+$('ci').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send($('ci').value)}});
+$('cform').addEventListener('submit',e=>{e.preventDefault();if(streaming){ctrl?.abort();return}send($('ci').value)});
+$('cclr').addEventListener('click',async()=>{if(!clearArm){clearArm=1;chatHead();setTimeout(()=>{clearArm=0;chatHead()},4000);return}
+ clearArm=0;const old=msgs;msgs=[];renderChat();if(db){for(const m of old){try{await db.collection('sohbet').doc(m.id).delete()}catch{}}}else{try{localStorage.removeItem('ajanevi-chat')}catch{}}});
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-talk]');if(t){talk=t.dataset.talk;sel=talk;focus(D.find(d=>d.id===talk).room);render();$('ci').focus();return}
+ const s=e.target.closest('[data-sug]');if(s){send(SUG[+s.dataset.sug])}
 });
-document.addEventListener('click',async e=>{
- const p=e.target.closest('[data-pre]');if(p){$('ct').value=PRE[+p.dataset.pre];$('ct').focus();return}
- const b=e.target.closest('[data-cc]');if(b){const c=cmds.find(x=>x.id===b.dataset.cc);if(!c)return;const d=D.find(x=>x.id===c.desk);
-  const txt=c.desk==='yonetici'?`/ekip ${c.text}`:`${d.call} ${c.text}`;try{await navigator.clipboard.writeText(txt);b.textContent='Kopyalandı'}catch{b.textContent=txt}}
-});
-try{cmds=JSON.parse(localStorage.getItem('ajanevi-cmds')||'[]').map(c=>c.status==='isleniyor'?{...c,status:'hata'}:c)}catch{cmds=[]}
+try{msgs=JSON.parse(localStorage.getItem('ajanevi-chat')||'[]')}catch{msgs=[]}
 
 /* ---------- storage ---------- */
 const LK='ajanevi-projects';
@@ -363,8 +403,9 @@ function local(){try{return JSON.parse(localStorage.getItem(LK)||'[]')}catch{ret
 function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(items))}catch{}}
 async function put(i){if(db){try{await db.collection('projects').doc(i.id).set(i)}catch{$('store').textContent='Kaydedilemedi, tekrar dene.'}}else saveLocal()}
 async function del(id){if(db){try{await db.collection('projects').doc(id).delete()}catch{$('store').textContent='Silinemedi, tekrar dene.'}}else saveLocal()}
+document.addEventListener('change',e=>{const c=e.target.closest('[data-col]');if(!c)return;const i=items.find(x=>x.id===c.dataset.col);if(i){const n={...i,col:c.value,at:Date.now()};items=items.map(x=>x.id===i.id?n:x);render();put(n)}});
 document.addEventListener('click',e=>{
- const rb=e.target.closest('[data-room]');if(rb){const rid=rb.dataset.room;if(rid){const f=D.find(d=>d.room===rid);if(f)sel=f.id}focus(rid);render();return}
+ const rb=e.target.closest('[data-room]');if(rb){const rid=rb.dataset.room;if(rid){const f=D.find(d=>d.room===rid);if(f){sel=f.id;talk=f.id}}focus(rid);render();return}
  const m=e.target.closest('[data-mv]');if(m){const i=items.find(x=>x.id===m.dataset.mv);if(i){const n={...i,col:m.dataset.to,at:Date.now()};items=items.map(x=>x.id===i.id?n:x);render();put(n)}return}
  const x=e.target.closest('[data-del]');if(x){const id=x.dataset.del;items=items.filter(i=>i.id!==id);render();del(id)}
 });
@@ -377,7 +418,7 @@ $('store').textContent='Bu tarayıcıda kayıtlı. Ortak kayıt bağlanıyor…'
  let d=null;try{d=await window.claude?.use?.('db')}catch{}
  if(!d){$('store').textContent='İşler yalnızca bu tarayıcıda saklanıyor.';return}
  db=d;const to=setTimeout(()=>{$('store').textContent='Ortak kayıt yanıt vermedi; sayfayı sonra yenile.'},10000);
- db.collection('komutlar').onSnapshot(s=>{cmds=s.docs.map(x=>({...x.data(),id:x.id})).map(c=>c.status==='isleniyor'&&!(c.id in live)&&!(busy&&Date.now()-c.at<120000)?{...c,status:'hata'}:c);renderLog()},()=>{});
+ db.collection('sohbet').onSnapshot(s=>{const got=s.docs.map(x=>({...x.data(),id:x.id})),ids=new Set(got.map(m=>m.id));msgs=[...got,...msgs.filter(m=>!ids.has(m.id)&&Date.now()-m.at<15000)];renderMsgs()},()=>{});
  db.collection('projects').onSnapshot(s=>{clearTimeout(to);items=s.docs.map(x=>({...x.data(),id:x.id}));$('store').textContent='İşler ortak kayıtta; Claude da okuyabilir.';render()},
   ()=>{clearTimeout(to);$('store').textContent='Ortak kayıt okunamadı; işler bu tarayıcıda.'});
 })();
