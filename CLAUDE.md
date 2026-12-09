@@ -22,8 +22,7 @@ Ajan tanımları `.claude/agents/` altında. Kullanıcı birden fazla adımlı b
 
 ## Ajan Evi (kontrol merkezi)
 
-Bütün ajanların masalarını ve proje panosunu gösteren sayfa: `ajan-evi/index.html`, yayınlanmış hali https://claude.ai/artifact/Eaj95vJyP3JeTDh8vx8H9n (artifact slug: 6dfc50f9-ef32-4f4a-abc1-5d44212e4fa5). Proje panosundaki işler sayfanın veritabanında `projects/<id>` belgelerinde tutulur (alanlar: title, desk, col = todo/doing/done, at). Masalar: yonetici, instagram, web, planlayici, gelistirici, testci, inceleyici.
+Instagram yönetimi için ajanların masalarını ve sohbeti gösteren sayfa: `ajan-evi/index.html`, yayınlanmış hali https://claude.ai/artifact/Eaj95vJyP3JeTDh8vx8H9n (artifact slug: 6dfc50f9-ef32-4f4a-abc1-5d44212e4fa5). Proje panosundaki işler sayfanın veritabanında `projects/<id>` belgelerinde tutulur (alanlar: title, desk, col = todo/doing/done, at). Masalar: yonetici, instagram, planlayici, gelistirici, testci, inceleyici.
 
 - `instagram-masasi`: @market_boru_profil_ltd hesabını Metricool (marka id 8693392) ile izler.
-- `web-masasi`: sacmarket.com.tr sitesini kontrol eder.
 - Sohbet paneli: Ajan Evi'ndeki canlı sohbetin mesajları sayfanın veritabanında `sohbet/<id>` belgelerinde durur (alanlar: role = user/assistant/event, text, desk, at). Eski komutlar `komutlar/<id>` altında. Kullanıcı "sohbetteki isteklere bak" derse bunları oku; kod veya site gerektiren istekleri ilgili ajanla (`/ekip` ya da masa ajanı) yap ve panodaki işi güncelle.

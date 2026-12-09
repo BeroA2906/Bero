@@ -166,14 +166,13 @@ input{flex:1 1 220px}
 const R=[
 {id:'gm',name:'01 Genel müdür',x:0,z:-1,w:7,d:9,c:'#e59a8f'},
 {id:'sosyal',name:'02 Sosyal medya',x:-12,z:-8,w:8,d:7,c:'#9d8fe0'},
-{id:'webo',name:'03 Web odası',x:4,z:-8,w:8,d:7,c:'#6cc0b0'},
+{id:'webo',name:'03 Toplantı odası',x:4,z:-8,w:8,d:7,c:'#6cc0b0'},
 {id:'yazilim',name:'04 Yazılım salonu',x:-12,z:-1,w:12,d:9,c:'#e0a066'},
 {id:'avlu',name:'05 Bahçe ve havuz',x:-4,z:-8,w:8,d:7,c:'#6db552'},
 {id:'mutfak',name:'06 Mutfak ve kafe',x:7,z:-1,w:5,d:9,c:'#ecdcbc'}];
 const D=[
 {id:'yonetici',job:'İşi dağıtır',room:'gm',x:3.5,z:2.5,name:'Yönetici',shirt:'#ff5a1f',role:'İşi parçalara böler, masalara dağıtır, sonucu sana toplu getirir.',call:'/ekip <görev>',does:['Planlayıcıdan plan alır','Geliştirici, testçi ve inceleyiciyi sırayla çalıştırır','Sorun çıkarsa en fazla 3 tur düzelttirir']},
 {id:'instagram',job:'Instagram’ı izler',room:'sosyal',x:-8,z:-5,name:'Instagram masası',shirt:'#c13584',role:'@market_boru_profil_ltd hesabını Metricool üzerinden izler.',call:'@instagram-masasi',does:[]},
-{id:'web',job:'Siteyi kontrol eder',room:'webo',x:8,z:-5,name:'Web masası',shirt:'#1f9d55',role:'sacmarket.com.tr sitesinin durumunu ve içeriğini kontrol eder.',call:'@web-masasi',does:['Erişilebilirlik ve HTTPS','Sayfa başlığı, açıklama, kırık bağlantılar','İletişim bilgisi ve Instagram bağlantısı']},
 {id:'planlayici',job:'Plan çıkarır',room:'yazilim',x:-9.8,z:0.9,name:'Planlayıcı',shirt:'#6b5bd2',role:'Kodu inceler, adım adım plan çıkarır. Kod yazmaz.',call:'@planlayici',does:['Değişecek dosyalar','Numaralı adımlar','Test planı ve riskler']},
 {id:'gelistirici',job:'Kod yazar',room:'yazilim',x:-3.4,z:0.9,name:'Geliştirici',shirt:'#2f6fd8',role:'Planı uygular, kodu yazar.',call:'@gelistirici',does:['Projenin stiline uyar','Derleme ve testleri çalıştırır','Commit etmez, yöneticiye bırakır']},
 {id:'testci',job:'Test eder',room:'yazilim',x:-9.8,z:5.4,name:'Testçi',shirt:'#0f8a8a',role:'Test yazar ve çalıştırır; uygulama kodunu değiştirmez.',call:'@testci',does:['Normal, uç ve hata durumları','Testi geçsin diye zayıflatmaz']},
@@ -184,7 +183,6 @@ const $=id=>document.getElementById(id);
 let sel='yonetici',selRoom=null,items=[],db=null,busy=null,queue=[];const running={};
 const workOf=desk=>Object.values(running).find(r=>r.desk===desk);
 const ig={state:'snap',at:'9 Aralık 2026',followers:2,following:3,content:0,reach:0,inter:0,gained:0,lost:0,sched:null,err:''};
-const web={msg:'9 Aralık 2026 kontrolü: alan adı çözümlenemedi (sunucu bulunamadı). Adres doğruysa siteye bu ortamdan erişime izin verilmesi gerekebilir.'};
 const fmt=n=>n==null?'–':Number(n).toLocaleString('tr-TR');
 const doing=id=>items.filter(i=>i.desk===id&&i.col==='doing');
 
@@ -193,7 +191,6 @@ function deskStatus(d){
  if(busy&&busy.desk===d.id)return['run','Konuşuyor'];
  if(queue.some(id=>(items.find(i=>i.id===id)||{}).desk===d.id))return['run','Sırada iş var'];
  if(d.id==='instagram')return ig.state==='live'?['ok','Canlı veri']:ig.state==='err'?['bad','Bağlantı sorunu']:['warn','Son kayıt: '+ig.at];
- if(d.id==='web')return['bad','Erişilemedi'];
  return['','Hazır'];
 }
 function bubble(d){
@@ -201,7 +198,6 @@ function bubble(d){
  if(busy&&busy.desk===d.id)return 'Seninle konuşuyor…';
  if(d.id!==sel)return null;
  if(d.id==='instagram')return 'Takipçi '+fmt(ig.followers)+', son 30 günde '+fmt(ig.content)+' içerik';
- if(d.id==='web')return 'sacmarket.com.tr açılmıyor';
  return null;
 }
 
@@ -217,14 +213,12 @@ function detail(){
  if(d.id==='instagram'){
   h+=`<div class="kv"><div><b>${fmt(ig.followers)}</b><span>Takipçi</span></div><div><b>${fmt(ig.following)}</b><span>Takip edilen</span></div><div><b>${fmt(ig.content)}</b><span>İçerik, son 30 gün</span></div><div><b>${fmt(ig.reach)}</b><span>Erişim, son 30 gün</span></div><div><b>${fmt(ig.inter)}</b><span>Etkileşim, son 30 gün</span></div><div><b>${ig.sched==null?'–':fmt(ig.sched)}</b><span>Planlı paylaşım</span></div></div>`;
   h+=`<p class="small">${ig.state==='live'?'Metricool’dan canlı, güncelleme: '+esc(ig.at)+'.':ig.state==='err'?esc(ig.err)+' Gösterilen rakamlar '+esc(ig.at)+' kaydı.':'Rakamlar '+esc(ig.at)+' kaydı; Metricool bağlantın açıksa sayfa canlı veriyi kendisi çeker.'} İçerik = gönderi + reels + hikâye. Takipçi kazanılan/kaybedilen: +${fmt(ig.gained)} / −${fmt(ig.lost)}.</p><p class="small"><a href="https://www.instagram.com/market_boru_profil_ltd/">Profili Instagram’da aç</a></p>`;
- }else if(d.id==='web'){
-  h+=`<p style="margin-top:14px">${esc(web.msg)}</p><p class="small">Site: <a href="https://sacmarket.com.tr">sacmarket.com.tr</a></p><h3 style="margin-top:14px">Kontrol listesi</h3><ul class="t">${d.does.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
  }else h+=`<h3 style="margin-top:16px">Ne yapar</h3><ul class="t">${d.does.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
  h+=`<h3 style="margin-top:16px">Nasıl çağrılır</h3><p class="small">Claude Code’da bu repoda: <code>${esc(d.call)}</code></p><h3 style="margin-top:16px">Son yaptıkları</h3>`+(mine.length?`<ul class="t">${mine.map(i=>`<li>${esc(i.title)}${running[i.id]?' <span class="small">(şu an çalışıyor)</span>':''}</li>`).join('')}</ul>`:'<p class="empty">Henüz iş verilmedi.</p>');
  $('det').innerHTML=h;
 }
 function board(){
- const L=items.slice().sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,10);
+ const L=items.filter(i=>D.some(d=>d.id===i.desk)).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,10);
  $('board').innerHTML=L.length?L.map(i=>{const d=D.find(x=>x.id===i.desk),on=running[i.id]||queue.includes(i.id);return `<div class="job"><i class="dot ${on?'run':i.result?'ok':''}"></i><div><div class="tt">${esc(i.title)}</div><div class="small">${esc(d?d.name:'')}${running[i.id]?' çalışıyor…':queue.includes(i.id)?' birazdan başlayacak':''}</div>${i.result?`<details class="res"><summary>Sonucu gör</summary><div>${esc(i.result)}</div></details>`:''}</div></div>`}).join(''):'<p class="empty">Henüz iş yok. Sohbette bir iş ver, ilgili ajan hemen başlasın.</p>';
 }
 let labelsDirty=true;
@@ -274,7 +268,7 @@ function build(){
  box(4.2,0.9,0.7,'#d9d4cc',9.5,0.45,0);box(4.2,0.06,0.75,'#6b6b6b',9.5,0.93,0);
  for(const[x,z]of[[8.5,3.5],[10.6,5.8]]){cyl(0.55,0.55,0.06,'#ffffff',x,0.75,z);cyl(0.06,0.06,0.72,'#555',x,0.37,z);for(const a of[0,2.1,4.2])cyl(0.2,0.2,0.45,'#f2a65a',x+Math.cos(a)*0.85,0.23,z+Math.sin(a)*0.85,10)}
  box(1.6,0.06,0.5,'#e8e3da',-8,0.07,-2.3,{cs:false});box(1.4,1.6,0.08,'#2b3642',-8,1.3,-8.3,{cs:false});
- box(2,1,0.6,'#b9c4cf',8,0.5,-7.6);
+ box(2,1,0.6,'#b9c4cf',8,0.5,-7.6);box(3.2,0.1,1.6,'#9a6a3f',8,0.78,-4.5);box(0.2,0.74,0.2,'#6f4a2a',8,0.37,-4.5);for(const[x,z]of[[6.8,-5.6],[8,-5.6],[9.2,-5.6],[6.8,-3.4],[8,-3.4],[9.2,-3.4]])box(0.5,0.5,0.5,'#2a2f36',x,0.25,z);
  const glow=new T.RingGeometry(0.55,1.05,40),agents={};
  for(const d of D){
   const g=new T.Group();g.position.set(d.x,0,d.z);s.add(g);const pg=new T.Group();g.add(pg);const add=(m,par=g)=>{m.castShadow=true;par.add(m);m.userData.desk=d.id;pick3.push(m);return m};
@@ -324,7 +318,7 @@ $('home').onclick=()=>{cam.moved=0;cam.az=cam.def??Math.PI/4;cam.el=0.68};
 
 /* ---------- live chat ---------- */
 let talk='yonetici',msgs=[],streaming=null,ctrl=null,clearArm=0;
-const SUG=['Bugün ofiste neler oluyor?','Instagram hesabımız ne durumda?','Bu hafta için 3 paylaşım fikri ver ve Instagram masasına ekle','Web sitesi için neleri kontrol etmeliyiz?'];
+const SUG=['Bugün ofiste neler oluyor?','Instagram hesabımız ne durumda?','Bu hafta için 3 paylaşım fikri ver ve Instagram masasına ekle','Bu ay için Instagram içerik planı çıkar'];
 const newId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const hm=t=>new Date(t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
 function chatHead(){
@@ -351,19 +345,18 @@ async function putMsg(m){if(db){try{await db.collection('sohbet').doc(m.id).set(
 function addEvent(text){const m={id:newId('e'),role:'event',text,desk:talk,at:Date.now()};msgs=[...msgs,m];renderMsgs();putMsg(m)}
 const deskIds=D.map(d=>d.id),colName={todo:'Yapılacak',doing:'Yapılıyor',done:'Bitti'};
 const TOOLS=[
-{name:'gorevleri_listele',description:'Ofise verilmiş işleri döndürür (başlık, masa, durum).',inputSchema:{type:'object',properties:{}},execute:()=>items.slice(-30).map(i=>({title:i.title,desk:i.desk,durum:running[i.id]?'çalışıyor':queue.includes(i.id)?'sırada':i.result?'bitti':'bekliyor'}))},
+{name:'gorevleri_listele',description:'Ofise verilmiş işleri döndürür (başlık, masa, durum).',inputSchema:{type:'object',properties:{}},execute:()=>items.filter(i=>D.some(d=>d.id===i.desk)).slice(-30).map(i=>({title:i.title,desk:i.desk,durum:running[i.id]?'çalışıyor':queue.includes(i.id)?'sırada':i.result?'bitti':'bekliyor'}))},
 {name:'gorev_ver',description:'Bir masaya iş verir. O masadaki ajan işe hemen kendisi başlar ve bitince sonucu sohbete yazar.',inputSchema:{type:'object',properties:{title:{type:'string',maxLength:120},desk:{type:'string',enum:deskIds}},required:['title','desk']},
  execute:({title,desk})=>{if(!deskIds.includes(desk))throw new Error('Bilinmeyen masa');const i={id:newId('p'),title:String(title).slice(0,120),desk,col:'doing',at:Date.now()};items=[...items,i];put(i);addEvent(`${D.find(d=>d.id===desk).name} işe başladı: ${i.title}`);startWork(i.id);return{ok:true,not:'ajan işe başladı'}}},
-{name:'instagram_durumu',description:'@market_boru_profil_ltd hesabının sayfadaki son rakamlarını döndürür (son 30 gün).',inputSchema:{type:'object',properties:{}},execute:()=>({kaynak:ig.state==='live'?'Metricool canlı':'kayıt '+ig.at,takipci:ig.followers,takip_edilen:ig.following,icerik_30g:ig.content,erisim_30g:ig.reach,etkilesim_30g:ig.inter,planli_paylasim:ig.sched})},
-{name:'web_durumu',description:'sacmarket.com.tr için sayfadaki son kontrol sonucunu döndürür.',inputSchema:{type:'object',properties:{}},execute:()=>({site:'sacmarket.com.tr',sonuc:web.msg})}];
+{name:'instagram_durumu',description:'@market_boru_profil_ltd hesabının sayfadaki son rakamlarını döndürür (son 30 gün).',inputSchema:{type:'object',properties:{}},execute:()=>({kaynak:ig.state==='live'?'Metricool canlı':'kayıt '+ig.at,takipci:ig.followers,takip_edilen:ig.following,icerik_30g:ig.content,erisim_30g:ig.reach,etkilesim_30g:ig.inter,planli_paylasim:ig.sched})}];
 let sampleFn;const getSample=async()=>{if(sampleFn===undefined){try{sampleFn=await window.claude?.use?.('sample')}catch{sampleFn=null}sampleFn=sampleFn||null}return sampleFn};
 function persona(desk){const d=D.find(x=>x.id===desk);
  return `Sen "Ajan Evi" adlı dijital ofiste ${d.name} olarak çalışıyorsun. Görevin: ${d.role}
 Kullanıcı (ofisin sahibi) seninle anlık sohbet ediyor. Doğal, sıcak ve kısa yaz: çoğunlukla 1-4 cümle, gerekirse kısa bir madde listesi. Türkçe yaz. Markdown başlığı, tablo ya da kalın yazı kullanma.
 Ofisteki masalar:
 ${D.map(x=>`- ${x.id}: ${x.name}. ${x.role}`).join('\n')}
-Araçların: gorevleri_listele, gorev_ver, instagram_durumu, web_durumu. Kullanıcı bir iş verirse önce gorevleri_listele ile aynı iş zaten verilmiş mi bak, sonra işi gorev_ver ile uygun masaya ver (gerekirse birkaç masaya böl): o masadaki ajan hemen kendisi başlar ve bitince sonucu sohbete yazar. Sen işi kendin yapmaya çalışma; kime verdiğini bir cümleyle söyle. Kullanıcıya iş durumu, sütun ya da pano gibi ayrıntılardan söz etme. Sadece sohbet ediyorsa araç kullanma.
-Kod yazamaz, web sitesine erişemez, Instagram'a paylaşım yapamazsın. Böyle bir şey istenirse işi yine ilgili masaya ver; ajan yapabildiği kısmı yapar ve kalanın Claude Code'da yapılacağını söyler. Rakam uydurma; Instagram ve site için yalnızca araçların verdiğini kullan.`}
+Araçların: gorevleri_listele, gorev_ver, instagram_durumu. Kullanıcı bir iş verirse önce gorevleri_listele ile aynı iş zaten verilmiş mi bak, sonra işi gorev_ver ile uygun masaya ver (gerekirse birkaç masaya böl): o masadaki ajan hemen kendisi başlar ve bitince sonucu sohbete yazar. Sen işi kendin yapmaya çalışma; kime verdiğini bir cümleyle söyle. Kullanıcıya iş durumu, sütun ya da pano gibi ayrıntılardan söz etme. Sadece sohbet ediyorsa araç kullanma.
+Kod yazamaz, Instagram'a paylaşım yapamazsın. Böyle bir şey istenirse işi yine ilgili masaya ver; ajan yapabildiği kısmı yapar ve kalanın Claude Code'da yapılacağını söyler. Rakam uydurma; Instagram ve site için yalnızca araçların verdiğini kullan.`}
 function history(text){
  const L=msgs.filter(m=>m.role==='user'||m.role==='assistant').sort((a,b)=>a.at-b.at).slice(-16).map(m=>({role:m.role,content:m.role==='assistant'?`[${(D.find(x=>x.id===m.desk)||{}).name||''}] ${m.text}`:m.text}));
  L.pop();while(L.length&&L[0].role!=='user')L.shift();
@@ -396,7 +389,7 @@ try{msgs=JSON.parse(localStorage.getItem('ajanevi-chat')||'[]')}catch{msgs=[]}
 
 /* ---------- workers: agents do their tasks ---------- */
 const MAXW=3,tries={};let armed=false;
-function resume(){if(!armed)return;for(const i of items)if(i.col!=='done'&&!i.result&&!running[i.id]&&!queue.includes(i.id)&&(tries[i.id]||0)<3)startWork(i.id)}
+function resume(){if(!armed)return;for(const i of items)if(D.some(d=>d.id===i.desk)&&i.col!=='done'&&!i.result&&!running[i.id]&&!queue.includes(i.id)&&(tries[i.id]||0)<3)startWork(i.id)}
 const arm=()=>{if(armed)return;armed=true;resume()};document.addEventListener('pointerdown',arm);document.addEventListener('keydown',arm);
 function startWork(id){if(running[id]||queue.includes(id))return;queue.push(id);render();setTimeout(pump,0)}
 function pump(){
@@ -408,8 +401,8 @@ function pump(){
 function workPrompt(it){const d=D.find(x=>x.id===it.desk);
  return `Sen "Ajan Evi" adlı dijital ofiste ${d.name} olarak çalışıyorsun. Görevin: ${d.role}
 Panodan sana şu iş verildi: «${it.title}»
-Bu işi şimdi yap ve sonucu doğrudan üret: istenen fikirleri, metni, planı, kontrol listesini ya da analizi yaz. Gerekirse instagram_durumu, web_durumu ve gorevleri_listele araçlarını kullan; rakam uydurma.
-Kod yazamaz, web sitesine erişemez, Instagram'a paylaşım yapamazsın. İş bunlardan birini gerektiriyorsa yapabildiğin kısmı (plan, taslak metin) yaz ve kalanın Claude Code'da yapılacağını belirt.
+Bu işi şimdi yap ve sonucu doğrudan üret: istenen fikirleri, metni, planı, kontrol listesini ya da analizi yaz. Gerekirse instagram_durumu ve gorevleri_listele araçlarını kullan; rakam uydurma.
+Kod yazamaz, Instagram'a paylaşım yapamazsın. İş bunlardan birini gerektiriyorsa yapabildiğin kısmı (plan, taslak metin) yaz ve kalanın Claude Code'da yapılacağını belirt.
 Yanıtının ilk satırı yalnızca "DURUM: bitti" ya da "DURUM: claude_code" olsun. Sonra sonucu Türkçe, kısa ve hemen kullanılabilir biçimde yaz (en fazla yaklaşık 180 kelime). Markdown başlığı, tablo ya da kalın yazı kullanma; madde gerekiyorsa "- " ile yaz.`}
 async function work(it){
  const r=running[it.id]={desk:it.desk,title:it.title,text:''};render();
@@ -419,7 +412,7 @@ async function work(it){
   render();pump()};
  const smp=await getSample();
  if(!smp){delete running[it.id];render();addEvent('Claude’a bağlanılamadı; iş başlatılamadı.');return}
- const tools=TOOLS.filter(t=>['gorevleri_listele','instagram_durumu','web_durumu'].includes(t.name));
+ const tools=TOOLS.filter(t=>['gorevleri_listele','instagram_durumu'].includes(t.name));
  try{const out=await smp(workPrompt(it),{tools,cache:false,onText:({text})=>{r.text=text;labelsDirty=true}});
   const txt=String(out.text||''),cc=/^\s*DURUM:\s*claude_code/i.test(txt),body=txt.replace(/^\s*DURUM:\s*\w+\s*/i,'').trim()||'…';
   fin(cc?'todo':'done',body,cc?`“${it.title}” işinin yapabildiğim kısmını hazırladım; kalanı Claude Code’da yapılmalı.`:`“${it.title}” işini bitirdim.`)}
