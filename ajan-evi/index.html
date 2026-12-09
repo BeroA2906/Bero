@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ajan Evi</title>
-<meta name="claude:search" content="Ajan Evi, yapay zekâ ajanlarının masalarında çalıştığı izometrik 3B bir dijital ofis. Odalar departmanlara ayrılmış; çalışan ajanın altı yeşil parlar ve üstünde ne yaptığını söyleyen bir konuşma balonu çıkar. Bir odaya ya da ajana tıklayınca kamera yaklaşır ve ajanın görevi, durumu ve işleri açılır. Yanındaki sohbet panelinden yöneticiyle ya da herhangi bir ajanla anlık yazışılır; istenen işler panoya eklenir; altta Yapılacak, Yapılıyor ve Bitti sütunlu bir proje panosu vardır. Sanal ofis, ajan karargâhı, kanban.">
+<meta name="claude:search" content="Ajan Evi, yapay zekâ ajanlarının masalarında çalıştığı izometrik 3B bir dijital ofis. Odalar departmanlara ayrılmış; çalışan ajanın altı yeşil parlar ve üstünde ne yaptığını söyleyen bir konuşma balonu çıkar. Bir odaya ya da ajana tıklayınca ajanın görevi, durumu ve işleri açılır. Yanındaki sohbet panelinden yöneticiyle ya da herhangi bir ajanla anlık yazışılır; istenen işler panoya eklenir; altta Yapılacak, Yapılıyor ve Bitti sütunlu bir proje panosu vardır. Sanal ofis, ajan karargâhı, kanban.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -130,8 +130,8 @@ input{flex:1 1 220px}
 <section class="scene" id="scene" aria-label="3B ofis görünümü">
 <div id="lbl"></div>
 <div class="nogl" id="nogl">Bu tarayıcı 3B görünümü açamadı. Aşağıdaki oda düğmeleriyle masalara ulaşabilirsin.</div>
-<div class="hint">Sürükle: döndür. Tekerlek ya da iki parmak: yakınlaş.</div>
-<div class="ctl"><button id="zo" aria-label="Uzaklaş">−</button><button id="zi" aria-label="Yakınlaş">+</button><button class="w" id="home">Tüm ofis</button></div>
+<div class="hint">Sürükleyerek döndür.</div>
+<div class="ctl"><button class="w" id="home">Görünümü sıfırla</button></div>
 </section>
 <section class="chat" aria-label="Sohbet">
 <div class="ch"><div class="av" id="cav"></div><div class="who"><b id="cname"></b><span class="s" id="cst"></span></div><button type="button" class="clr" id="cclr">Temizle</button></div>
@@ -231,7 +231,7 @@ $('nd').innerHTML=D.map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).jo
 const sc=$('scene'),T=window.THREE;let G=null;
 const cam={az:Math.PI/4,el:0.68,tx:0,tz:0,zoom:1,goal:null};
 function pick(id){sel=id;talk=id;const d=D.find(x=>x.id===id);selRoom=d.room;focus(d.room);render()}
-function focus(rid){const r=R.find(x=>x.id===rid);selRoom=rid||null;cam.goal=r?{tx:r.x+r.w/2,tz:r.z+r.d/2,zoom:Math.min(2.2,18/Math.max(r.w,r.d))}:{tx:0,tz:0,zoom:1}}
+function focus(rid){selRoom=rid||null;labelsDirty=true}
 if(T){try{G=build()}catch(e){G=null}}
 if(!G)$('nogl').style.display='grid';
 
@@ -301,27 +301,23 @@ function build(){
   for(const k in L){const o=L[k];if(o.e.style.display==='none')continue;v.copy(o.p).project(camera);const x=(v.x+1)/2*W,y=(1-v.y)/2*H;
    o.e.style.transform=`translate(${Math.round(x-o.e.offsetWidth*o.a)}px,${Math.round(y-(o.b?o.e.offsetHeight+8:0))}px)`}}
  function frame(t){
-  if(cam.goal){const k=still?1:0.12;for(const f of['tx','tz','zoom']){cam[f]+=(cam.goal[f]-cam[f])*k}if(Math.abs(cam.goal.zoom-cam.zoom)<0.002&&Math.abs(cam.goal.tx-cam.tx)<0.01)cam.goal=null}
   const r=60;camera.position.set(cam.tx+r*Math.sin(cam.az)*Math.cos(cam.el),r*Math.sin(cam.el),cam.tz+r*Math.cos(cam.az)*Math.cos(cam.el));camera.lookAt(cam.tx,0,cam.tz);camera.zoom=cam.zoom;camera.updateProjectionMatrix();
   if(!still)for(const id in agents){const ri=agents[id].ring;if(ri.visible){const p=1+Math.sin(t/380)*0.08;ri.scale.set(p,p,p)}}
-  const cp=W<600&&cam.zoom<1.4;if(cp!==compact){compact=cp;labelsDirty=true}if(labelsDirty)labels();rnd.render(s,camera);place();requestAnimationFrame(frame)}
+  const cp=W<600;if(cp!==compact){compact=cp;labelsDirty=true}if(labelsDirty)labels();rnd.render(s,camera);place();requestAnimationFrame(frame)}
  requestAnimationFrame(frame);
  const ptr=new Map();let downAt=null,pinch=0;const ray=new T.Raycaster(),m2=new T.Vector2();
  sc.addEventListener('pointerdown',e=>{if(e.target.closest('.ctl'))return;sc.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});downAt={x:e.clientX,y:e.clientY}});
  sc.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;
-  if(ptr.size===2){const[a,b]=[...ptr.values()],d0=Math.hypot(a.x-b.x,a.y-b.y);p.x=e.clientX;p.y=e.clientY;const[c,d]=[...ptr.values()],d1=Math.hypot(c.x-d.x,c.y-d.y);if(d0>0){cam.goal=null;cam.zoom=Math.min(4,Math.max(0.6,cam.zoom*d1/d0))}pinch=1;return}
+  if(ptr.size>1){pinch=1;return}
   cam.az-=(e.clientX-p.x)*0.008;cam.el=Math.min(1.2,Math.max(0.35,cam.el+(e.clientY-p.y)*0.004));p.x=e.clientX;p.y=e.clientY});
  const up=e=>{if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);
   if(downAt&&!pinch&&Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y)<6){const rc=sc.getBoundingClientRect();m2.set((e.clientX-rc.left)/rc.width*2-1,-((e.clientY-rc.top)/rc.height)*2+1);ray.setFromCamera(m2,camera);
    const hit=ray.intersectObjects(pick3)[0];if(hit){if(hit.object.userData.desk)pick(hit.object.userData.desk);else{const rid=hit.object.userData.room,first=D.find(d=>d.room===rid);if(first)sel=first.id;focus(rid);render()}}}
   if(!ptr.size){downAt=null;pinch=0}};
  sc.addEventListener('pointerup',up);sc.addEventListener('pointercancel',up);
- sc.addEventListener('wheel',e=>{e.preventDefault();cam.goal=null;cam.zoom=Math.min(4,Math.max(0.6,cam.zoom*(e.deltaY<0?1.1:0.9)))},{passive:false});
  return {rnd};
 }
-$('zi').onclick=()=>{cam.goal={tx:cam.tx,tz:cam.tz,zoom:Math.min(4,cam.zoom*1.3)}};
-$('zo').onclick=()=>{cam.goal={tx:cam.tx,tz:cam.tz,zoom:Math.max(0.6,cam.zoom/1.3)}};
-$('home').onclick=()=>{focus(null);render()};
+$('home').onclick=()=>{cam.az=Math.PI/4;cam.el=0.68};
 
 /* ---------- live chat ---------- */
 let talk='yonetici',msgs=[],streaming=null,ctrl=null,clearArm=0;
