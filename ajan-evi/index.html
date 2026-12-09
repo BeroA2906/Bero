@@ -4,50 +4,55 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ajan Evi</title>
-<meta name="claude:search" content="Ajan Evi, iki katlı bir evin kesitinde masalarında oturan yapay zekâ ajanlarını gösteren bir kontrol merkezi. Her masaya tıklayınca o ajanın görevi, durumu ve işleri açılır; Instagram masası canlı hesap verilerini, web masası site durumunu gösterir. Altta projelerin Yapılacak, Yapılıyor ve Bitti sütunlarında takip edildiği bir proje panosu vardır. Bebek evi kesiti gibi çizilmiş bir ofis ve kanban panosu.">
+<meta name="claude:search" content="Ajan Evi, yapay zekâ ajanlarının masalarında çalıştığı izometrik 3B bir dijital ofis. Odalar departmanlara ayrılmış; çalışan ajanın altı yeşil parlar ve üstünde ne yaptığını söyleyen bir konuşma balonu çıkar. Bir odaya ya da ajana tıklayınca kamera yaklaşır ve ajanın görevi, durumu ve işleri açılır; altta Yapılacak, Yapılıyor ve Bitti sütunlu bir proje panosu vardır. Sanal ofis, ajan karargâhı, kanban.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday work tool, warm and orderly
-   IDEA a dollhouse cross-section of a two-storey office: every agent at a lit desk
-   PICTURE the house itself, roof and two floors of rooms, each room a clickable desk
-   COLOUR white ground, steel walls #2f3e4e, warm lit rooms, signal orange accent
+/* VOICE everyday work tool with a playful 3D centrepiece
+   IDEA an isometric cutaway office model: departments as rooms, agents at desks, glowing when they work
+   PICTURE the 3D building on grass, labelled rooms, speech bubbles over busy agents, click to fly in
+   COLOUR scene keeps its daylight model palette; page white or night, signal orange accent, working green
    TYPE Space Grotesk 500/700 + Inter
-   LAYOUT title row, house full width, then desk detail beside project board; phone stacks */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1318);--ink:light-dark(#10161d,#eef2f5);--mut:light-dark(#56616d,#9aa7b3);--wall:#2f3e4e;--wall2:#243140;--room:light-dark(#fff4cf,#33301f);--room2:light-dark(#ffe9a3,#4a4222);--acc:#ff5a1f;--ok:#1f9d55;--warn:#d97706;--bad:#d14343;--line:light-dark(#e3e7eb,#26313b);--card:light-dark(#f6f8fa,#151c23)}
+   LAYOUT title row, full-width scene, room chips, then desk detail beside project board; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1318);--ink:light-dark(#10161d,#eef2f5);--mut:light-dark(#56616d,#9aa7b3);--acc:#ff5a1f;--ok:#22c55e;--warn:#d97706;--bad:#d14343;--line:light-dark(#e3e7eb,#26313b);--card:light-dark(#f6f8fa,#151c23)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.05;margin:0}
-h1{font-size:clamp(32px,5vw,48px);text-wrap:balance}
+h1{font-size:clamp(32px,5vw,48px)}
 h2{font-size:24px}
 h3{font-size:18px}
-.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px)}
-.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:20px}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,36px) max(4vw,16px)}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:16px}
 .top p{margin:6px 0 0;color:var(--mut)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:14px;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:14px;white-space:nowrap;color:var(--ink)}
+button.chip{cursor:pointer;font:inherit;font-size:14px;min-height:40px}
+button.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+button.chip:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--mut);flex:none}
-.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}.dot.run{background:var(--acc)}
-.house{position:relative}
-.roof{display:block;width:100%;height:clamp(60px,9vw,110px)}
-.sign{position:absolute;left:50%;top:clamp(24px,4.2vw,52px);transform:translateX(-50%);background:var(--acc);color:#fff;font:700 clamp(14px,1.8vw,20px)/1 "Space Grotesk",sans-serif;padding:8px 16px;border-radius:4px;white-space:nowrap}
-.body{background:var(--wall);padding:10px;display:grid;gap:10px;border-radius:0 0 6px 6px}
-.floor{display:grid;gap:10px}
-.f2{grid-template-columns:1.4fr 1fr 1fr}
-.f1{grid-template-columns:repeat(4,minmax(0,1fr))}
-.flabel{color:#cfd8e0;font-size:13px;padding:2px 4px 0}
-.room{all:unset;cursor:pointer;display:grid;grid-template-rows:auto 1fr;background:linear-gradient(var(--room),var(--room2));border-radius:3px;padding:12px 12px 0;min-height:190px;color:var(--ink);position:relative;outline-offset:3px;transition:transform .15s}
-.room:hover{transform:translateY(-2px)}
-.room:focus-visible{outline:3px solid var(--acc)}
-.room[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--acc)}
-.room .nm{font:700 16px/1.2 "Space Grotesk",sans-serif}
-.room .st{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);margin-top:3px}
-.room svg{width:100%;height:110px;align-self:end;display:block}
-.ground{height:14px;background:linear-gradient(90deg,#5b7a3a,#6f8f45);border-radius:0 0 8px 8px}
-.main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;margin-top:28px;align-items:start}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:20px}
+.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}.dot.run{background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 30%,transparent)}
+.scene{position:relative;height:clamp(420px,68vh,660px);border-radius:12px;overflow:hidden;background:linear-gradient(#cfe9f7,#e9f5e1);touch-action:none;user-select:none;cursor:grab}
+.scene:active{cursor:grabbing}
+.scene canvas{display:block;width:100%;height:100%}
+#lbl{position:absolute;inset:0;pointer-events:none}
+.lb{position:absolute;left:0;top:0;white-space:nowrap;font:600 13px/1 Inter,sans-serif;padding:6px 10px;border-radius:99px;background:rgba(17,24,32,.86);color:#fff;display:flex;align-items:center;gap:6px;will-change:transform}
+.lb .dot{width:8px;height:8px}
+.lb.rm{background:rgba(255,255,255,.92);color:#1b2530;font:700 13px/1 "Space Grotesk",sans-serif}
+.lb.sel{background:var(--acc)}
+.bub{position:absolute;left:0;top:0;max-width:220px;white-space:normal;font:500 13px/1.35 Inter,sans-serif;padding:8px 12px;border-radius:10px;background:#141b22;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.bub::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#141b22}
+.ctl{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}
+.ctl button{width:44px;height:44px;border-radius:10px;border:0;background:rgba(17,24,32,.86);color:#fff;font:600 20px/1 Inter,sans-serif;cursor:pointer}
+.ctl button.w{width:auto;padding:0 14px;font-size:14px}
+.ctl button:focus-visible{outline:3px solid var(--acc)}
+.hint{position:absolute;left:12px;bottom:12px;font-size:13px;color:#1b2530;background:rgba(255,255,255,.85);padding:6px 10px;border-radius:8px}
+.nogl{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:24px;color:#1b2530}
+.rooms{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px}
+.rooms .chip{flex:none}
+.main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;margin-top:20px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px}
 .panel .role{color:var(--mut);margin:6px 0 14px}
 .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px;margin:14px 0}
 .kv div{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px}
@@ -57,7 +62,7 @@ h3{font-size:18px}
 code{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-size:14px;overflow-wrap:anywhere}
 ul.t{margin:8px 0 0;padding-left:20px}
 .board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
-.col{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;min-height:160px}
+.col{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;min-height:160px}
 .col h3{display:flex;justify-content:space-between;margin-bottom:10px}
 .col h3 span{color:var(--mut);font-size:14px}
 .item{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px;margin-bottom:8px}
@@ -74,41 +79,23 @@ input{flex:1 1 220px}
 .btn:focus-visible{outline:3px solid var(--ink)}
 .empty{color:var(--mut);font-size:14px}
 @media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:720px){.f2,.f1{grid-template-columns:repeat(2,minmax(0,1fr))}.f2 .room:first-child{grid-column:1/-1}.board{grid-template-columns:minmax(0,1fr)}}
-@media(prefers-reduced-motion:reduce){.room{transition:none}}
+@media(max-width:720px){.board{grid-template-columns:minmax(0,1fr)}.hint{display:none}.lb.rm{display:none}.scene{height:clamp(380px,105vw,520px)}.bub{max-width:170px}}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-<symbol id="desk" viewBox="0 0 200 110">
-<rect x="150" y="30" width="6" height="58" fill="#8a6b45"/><path d="M138 30h30l-6-14h-18z" fill="var(--lamp,#ff5a1f)"/>
-<circle cx="72" cy="40" r="13" fill="#e8b98f"/><path d="M60 36q12-16 25 0q-2-12-12-12q-11 0-13 12z" fill="#3a2a1f"/>
-<rect x="52" y="55" width="40" height="40" rx="12" fill="var(--shirt,#2f6fd8)"/>
-<rect x="96" y="38" width="44" height="30" rx="3" fill="#1d2630"/><rect x="99" y="41" width="38" height="24" rx="2" fill="var(--screen,#7fd1ff)"/><rect x="114" y="68" width="8" height="8" fill="#1d2630"/>
-<rect x="20" y="76" width="164" height="8" rx="2" fill="#a77b4f"/><rect x="20" y="84" width="164" height="4" fill="#7d5b38"/>
-<rect x="28" y="88" width="7" height="22" fill="#7d5b38"/><rect x="170" y="88" width="7" height="22" fill="#7d5b38"/>
-</symbol>
-</svg>
 <div class="wrap">
 <header class="top">
-<div><h1>Ajan Evi</h1><p>Bütün ajanların tek çatı altında. Bir masaya tıkla, işini ve durumunu gör.</p></div>
+<div><h1>Ajan Evi</h1><p>Yapay zekâ ajanlarının çalıştığı dijital ofis. Bir odaya ya da ajana tıkla.</p></div>
 <div class="chips" id="sum"></div>
 </header>
 
-<section class="house" aria-label="Ajan Evi masaları">
-<svg class="roof" viewBox="0 0 1000 110" preserveAspectRatio="none" aria-hidden="true">
-<rect x="780" y="8" width="44" height="70" fill="#243140"/>
-<path d="M0 110L500 4L1000 110z" fill="#2f3e4e"/><path d="M40 110L500 14L960 110z" fill="#3c4f63"/>
-</svg>
-<div class="sign">Ajan Evi</div>
-<div class="body">
-<div class="flabel">Üst kat: yönetim ve takip</div>
-<div class="floor f2" id="f2"></div>
-<div class="flabel">Alt kat: yazılım ekibi</div>
-<div class="floor f1" id="f1"></div>
-</div>
-<div class="ground"></div>
+<section class="scene" id="scene" aria-label="3B ofis görünümü">
+<div id="lbl"></div>
+<div class="nogl" id="nogl">Bu tarayıcı 3B görünümü açamadı. Aşağıdaki oda düğmeleriyle masalara ulaşabilirsin.</div>
+<div class="hint">Sürükle: döndür. Tekerlek ya da iki parmak: yakınlaş.</div>
+<div class="ctl"><button id="zo" aria-label="Uzaklaş">−</button><button id="zi" aria-label="Yakınlaş">+</button><button class="w" id="home">Tüm ofis</button></div>
 </section>
+<nav class="rooms" id="rooms" aria-label="Odalar"></nav>
 
 <section class="main">
 <aside class="panel" id="det" aria-live="polite"></aside>
@@ -116,7 +103,7 @@ input{flex:1 1 220px}
 <h2>Proje panosu</h2>
 <p class="small" id="store">Kayıt yükleniyor…</p>
 <form id="add">
-<label class="small" for="nt" hidden>Yeni iş</label>
+<label for="nt" hidden>Yeni iş</label>
 <input id="nt" placeholder="Yeni iş, ör. Ürün fotoğrafı çekimi" maxlength="120" required>
 <label for="nd" hidden>Masa</label>
 <select id="nd"></select>
@@ -127,75 +114,184 @@ input{flex:1 1 220px}
 </section>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
+const R=[
+{id:'gm',name:'01 Genel müdür',x:0,z:-1,w:7,d:9,c:'#e59a8f'},
+{id:'sosyal',name:'02 Sosyal medya',x:-12,z:-8,w:8,d:7,c:'#9d8fe0'},
+{id:'webo',name:'03 Web odası',x:4,z:-8,w:8,d:7,c:'#6cc0b0'},
+{id:'yazilim',name:'04 Yazılım salonu',x:-12,z:-1,w:12,d:9,c:'#e0a066'},
+{id:'avlu',name:'05 Bahçe ve havuz',x:-4,z:-8,w:8,d:7,c:'#6db552'},
+{id:'mutfak',name:'06 Mutfak ve kafe',x:7,z:-1,w:5,d:9,c:'#ecdcbc'}];
 const D=[
-{id:'yonetici',f:2,name:'Yönetici',shirt:'#ff5a1f',role:'İşi parçalara böler, masalara dağıtır, sonucu sana toplu getirir.',call:'/ekip <görev>',does:['Planlayıcıdan plan alır','Geliştirici, testçi ve inceleyiciyi sırayla çalıştırır','Sorun çıkarsa en fazla 3 tur düzelttirir']},
-{id:'instagram',f:2,name:'Instagram masası',shirt:'#c13584',role:'@market_boru_profil_ltd hesabını Metricool üzerinden izler.',call:'@instagram-masasi',does:[]},
-{id:'web',f:2,name:'Web masası',shirt:'#1f9d55',role:'sacmarket.com.tr sitesinin durumunu ve içeriğini kontrol eder.',call:'@web-masasi',does:['Erişilebilirlik ve HTTPS','Sayfa başlığı, açıklama, kırık bağlantılar','İletişim bilgisi ve Instagram bağlantısı']},
-{id:'planlayici',f:1,name:'Planlayıcı',shirt:'#6b5bd2',role:'Kodu inceler, adım adım plan çıkarır. Kod yazmaz.',call:'@planlayici',does:['Değişecek dosyalar','Numaralı adımlar','Test planı ve riskler']},
-{id:'gelistirici',f:1,name:'Geliştirici',shirt:'#2f6fd8',role:'Planı uygular, kodu yazar.',call:'@gelistirici',does:['Projenin stiline uyar','Derleme ve testleri çalıştırır','Commit etmez, yöneticiye bırakır']},
-{id:'testci',f:1,name:'Testçi',shirt:'#0f8a8a',role:'Test yazar ve çalıştırır; uygulama kodunu değiştirmez.',call:'@testci',does:['Normal, uç ve hata durumları','Testi geçsin diye zayıflatmaz']},
-{id:'inceleyici',f:1,name:'İnceleyici',shirt:'#b4532a',role:'Değişiklikleri hata ve güvenlik için inceler. Kod yazmaz.',call:'@inceleyici',does:['Doğruluk ve güvenlik','İsteğe uygunluk','Kalite']}];
+{id:'yonetici',room:'gm',x:3.5,z:2.5,name:'Yönetici',shirt:'#ff5a1f',role:'İşi parçalara böler, masalara dağıtır, sonucu sana toplu getirir.',call:'/ekip <görev>',does:['Planlayıcıdan plan alır','Geliştirici, testçi ve inceleyiciyi sırayla çalıştırır','Sorun çıkarsa en fazla 3 tur düzelttirir']},
+{id:'instagram',room:'sosyal',x:-8,z:-5,name:'Instagram masası',shirt:'#c13584',role:'@market_boru_profil_ltd hesabını Metricool üzerinden izler.',call:'@instagram-masasi',does:[]},
+{id:'web',room:'webo',x:8,z:-5,name:'Web masası',shirt:'#1f9d55',role:'sacmarket.com.tr sitesinin durumunu ve içeriğini kontrol eder.',call:'@web-masasi',does:['Erişilebilirlik ve HTTPS','Sayfa başlığı, açıklama, kırık bağlantılar','İletişim bilgisi ve Instagram bağlantısı']},
+{id:'planlayici',room:'yazilim',x:-9.5,z:1.2,name:'Planlayıcı',shirt:'#6b5bd2',role:'Kodu inceler, adım adım plan çıkarır. Kod yazmaz.',call:'@planlayici',does:['Değişecek dosyalar','Numaralı adımlar','Test planı ve riskler']},
+{id:'gelistirici',room:'yazilim',x:-4,z:1.2,name:'Geliştirici',shirt:'#2f6fd8',role:'Planı uygular, kodu yazar.',call:'@gelistirici',does:['Projenin stiline uyar','Derleme ve testleri çalıştırır','Commit etmez, yöneticiye bırakır']},
+{id:'testci',room:'yazilim',x:-9.5,z:5,name:'Testçi',shirt:'#0f8a8a',role:'Test yazar ve çalıştırır; uygulama kodunu değiştirmez.',call:'@testci',does:['Normal, uç ve hata durumları','Testi geçsin diye zayıflatmaz']},
+{id:'inceleyici',room:'yazilim',x:-4,z:5,name:'İnceleyici',shirt:'#b4532a',role:'Değişiklikleri hata ve güvenlik için inceler. Kod yazmaz.',call:'@inceleyici',does:['Doğruluk ve güvenlik','İsteğe uygunluk','Kalite']}];
 const COLS=[['todo','Yapılacak'],['doing','Yapılıyor'],['done','Bitti']];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
-let sel='yonetici',items=[],db=null;
+let sel='yonetici',selRoom=null,items=[],db=null;
 const ig={state:'snap',at:'9 Aralık 2026',followers:2,following:3,content:0,reach:0,inter:0,gained:0,lost:0,sched:null,err:''};
-const web={state:'bad',msg:'9 Aralık 2026 kontrolü: alan adı çözümlenemedi (sunucu bulunamadı). Adres doğruysa siteye bu ortamdan erişime izin verilmesi gerekebilir.'};
+const web={msg:'9 Aralık 2026 kontrolü: alan adı çözümlenemedi (sunucu bulunamadı). Adres doğruysa siteye bu ortamdan erişime izin verilmesi gerekebilir.'};
+const fmt=n=>n==null?'–':Number(n).toLocaleString('tr-TR');
+const doing=id=>items.filter(i=>i.desk===id&&i.col==='doing');
 
 function deskStatus(d){
  if(d.id==='instagram')return ig.state==='live'?['ok','Canlı veri']:ig.state==='err'?['bad','Bağlantı sorunu']:['warn','Son kayıt: '+ig.at];
- if(d.id==='web')return ['bad','Erişilemedi'];
- const n=items.filter(i=>i.desk===d.id&&i.col==='doing').length;
- return n?['run',n+' iş sürüyor']:['','Boşta'];
+ if(d.id==='web')return['bad','Erişilemedi'];
+ const n=doing(d.id).length;return n?['run',n+' iş sürüyor']:['','Boşta'];
 }
-function rooms(){
- for(const f of [2,1])$('f'+f).innerHTML=D.filter(d=>d.f===f).map(d=>{const[c,t]=deskStatus(d);const scr=c==='bad'?'#ffb4a8':c==='run'?'#ffd08a':'#7fd1ff';
- return `<button class="room" data-id="${d.id}" aria-pressed="${d.id===sel}" style="--shirt:${d.shirt};--screen:${scr}"><div><div class="nm">${esc(d.name)}</div><div class="st"><i class="dot ${c}"></i>${esc(t)}</div></div><svg viewBox="0 0 200 110" aria-hidden="true"><use href="#desk"/></svg></button>`}).join('');
+function bubble(d){
+ const w=doing(d.id);if(w.length)return w[0].title+' üzerinde çalışıyor';
+ if(d.id!==sel)return null;
+ if(d.id==='instagram')return 'Takipçi '+fmt(ig.followers)+', son 30 günde '+fmt(ig.content)+' içerik';
+ if(d.id==='web')return 'sacmarket.com.tr açılmıyor';
+ return 'Boşta, iş bekliyor';
+}
+
+/* ---------- panel & board ---------- */
+function chips(){
  const run=items.filter(i=>i.col==='doing').length,todo=items.filter(i=>i.col==='todo').length;
- $('sum').innerHTML=`<span class="chip"><i class="dot"></i>${D.length} masa</span><span class="chip"><i class="dot run"></i>${run} iş sürüyor</span><span class="chip"><i class="dot"></i>${todo} iş bekliyor</span>`;
+ $('sum').innerHTML=`<span class="chip"><i class="dot"></i>${D.length} ajan, ${R.length} oda</span><span class="chip"><i class="dot run"></i>${run} iş sürüyor</span><span class="chip"><i class="dot"></i>${todo} iş bekliyor</span>`;
+ $('rooms').innerHTML=`<button class="chip" data-room="" aria-pressed="${!selRoom}">Tüm ofis</button>`+R.map(r=>`<button class="chip" data-room="${r.id}" aria-pressed="${selRoom===r.id}">${esc(r.name)}</button>`).join('');
 }
-const fmt=n=>n==null?'–':Number(n).toLocaleString('tr-TR');
 function detail(){
- const d=D.find(x=>x.id===sel),[c,t]=deskStatus(d),mine=items.filter(i=>i.desk===d.id&&i.col!=='done');
- let h=`<h2>${esc(d.name)}</h2><p class="role">${esc(d.role)}</p><span class="chip"><i class="dot ${c}"></i>${esc(t)}</span>`;
+ const d=D.find(x=>x.id===sel),[c,t]=deskStatus(d),mine=items.filter(i=>i.desk===d.id&&i.col!=='done'),rm=R.find(r=>r.id===d.room);
+ let h=`<p class="small" style="margin:0 0 4px">${esc(rm.name)}</p><h2>${esc(d.name)}</h2><p class="role">${esc(d.role)}</p><span class="chip"><i class="dot ${c}"></i>${esc(t)}</span>`;
  if(d.id==='instagram'){
   h+=`<div class="kv"><div><b>${fmt(ig.followers)}</b><span>Takipçi</span></div><div><b>${fmt(ig.following)}</b><span>Takip edilen</span></div><div><b>${fmt(ig.content)}</b><span>İçerik, son 30 gün</span></div><div><b>${fmt(ig.reach)}</b><span>Erişim, son 30 gün</span></div><div><b>${fmt(ig.inter)}</b><span>Etkileşim, son 30 gün</span></div><div><b>${ig.sched==null?'–':fmt(ig.sched)}</b><span>Planlı paylaşım</span></div></div>`;
-  h+=`<p class="small">${ig.state==='live'?'Metricool’dan canlı, güncelleme: '+esc(ig.at):ig.state==='err'?esc(ig.err)+' Gösterilen rakamlar '+esc(ig.at)+' kaydı.':'Rakamlar '+esc(ig.at)+' kaydı; Metricool bağlantın açıksa sayfa canlı veriyi kendisi çeker.'} İçerik = gönderi + reels + hikâye. Takipçi kazanılan/kaybedilen: +${fmt(ig.gained)} / −${fmt(ig.lost)}.</p>`;
-  h+=`<p class="small"><a href="https://www.instagram.com/market_boru_profil_ltd/">Profili Instagram’da aç</a></p>`;
+  h+=`<p class="small">${ig.state==='live'?'Metricool’dan canlı, güncelleme: '+esc(ig.at)+'.':ig.state==='err'?esc(ig.err)+' Gösterilen rakamlar '+esc(ig.at)+' kaydı.':'Rakamlar '+esc(ig.at)+' kaydı; Metricool bağlantın açıksa sayfa canlı veriyi kendisi çeker.'} İçerik = gönderi + reels + hikâye. Takipçi kazanılan/kaybedilen: +${fmt(ig.gained)} / −${fmt(ig.lost)}.</p><p class="small"><a href="https://www.instagram.com/market_boru_profil_ltd/">Profili Instagram’da aç</a></p>`;
  }else if(d.id==='web'){
   h+=`<p style="margin-top:14px">${esc(web.msg)}</p><p class="small">Site: <a href="https://sacmarket.com.tr">sacmarket.com.tr</a></p><h3 style="margin-top:14px">Kontrol listesi</h3><ul class="t">${d.does.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
  }else h+=`<h3 style="margin-top:16px">Ne yapar</h3><ul class="t">${d.does.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
- h+=`<h3 style="margin-top:16px">Nasıl çağrılır</h3><p class="small">Claude Code’da bu repoda: <code>${esc(d.call)}</code></p>`;
- h+=`<h3 style="margin-top:16px">Masadaki işler</h3>`+(mine.length?`<ul class="t">${mine.map(i=>`<li>${esc(i.title)} <span class="small">(${i.col==='doing'?'yapılıyor':'yapılacak'})</span></li>`).join('')}</ul>`:'<p class="empty">Bu masada açık iş yok.</p>');
+ h+=`<h3 style="margin-top:16px">Nasıl çağrılır</h3><p class="small">Claude Code’da bu repoda: <code>${esc(d.call)}</code></p><h3 style="margin-top:16px">Masadaki işler</h3>`+(mine.length?`<ul class="t">${mine.map(i=>`<li>${esc(i.title)} <span class="small">(${i.col==='doing'?'yapılıyor':'yapılacak'})</span></li>`).join('')}</ul>`:'<p class="empty">Bu masada açık iş yok.</p>');
  $('det').innerHTML=h;
 }
 function board(){
  $('board').innerHTML=COLS.map(([k,n],ci)=>{const L=items.filter(i=>i.col===k).sort((a,b)=>(b.at||0)-(a.at||0));
  return `<div class="col"><h3>${n}<span>${L.length}</span></h3>${L.length?L.map(i=>{const d=D.find(x=>x.id===i.desk);return `<div class="item"><div class="tt">${esc(i.title)}</div><div class="row"><span class="tag">${esc(d?d.name:'Masa yok')}</span><span class="sp"></span>${ci>0?`<button class="ib" data-mv="${esc(i.id)}" data-to="${COLS[ci-1][0]}" aria-label="Geri al">←</button>`:''}${ci<2?`<button class="ib" data-mv="${esc(i.id)}" data-to="${COLS[ci+1][0]}" aria-label="İleri taşı">→</button>`:''}<button class="ib" data-del="${esc(i.id)}" aria-label="Sil">×</button></div></div>`}).join(''):'<p class="empty">Boş</p>'}</div>`}).join('');
 }
-function render(){rooms();detail();board()}
+let labelsDirty=true;
+function render(){chips();detail();board();labelsDirty=true}
 $('nd').innerHTML=D.map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join('');
 
+/* ---------- 3D scene ---------- */
+const sc=$('scene'),T=window.THREE;let G=null;
+const cam={az:Math.PI/4,el:0.68,tx:0,tz:0,zoom:1,goal:null};
+function pick(id){sel=id;const d=D.find(x=>x.id===id);selRoom=d.room;focus(d.room);render()}
+function focus(rid){const r=R.find(x=>x.id===rid);selRoom=rid||null;cam.goal=r?{tx:r.x+r.w/2,tz:r.z+r.d/2,zoom:Math.min(2.2,18/Math.max(r.w,r.d))}:{tx:0,tz:0,zoom:1}}
+if(T){try{G=build()}catch(e){G=null}}
+if(!G)$('nogl').style.display='grid';
+
+function build(){
+ const rnd=new T.WebGLRenderer({antialias:true,alpha:true});
+ rnd.setPixelRatio(Math.min(devicePixelRatio,2));rnd.shadowMap.enabled=true;rnd.shadowMap.type=T.PCFSoftShadowMap;
+ sc.prepend(rnd.domElement);
+ const s=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,0.1,300);
+ s.add(new T.HemisphereLight(0xffffff,0x9bbf7a,0.75));
+ const sun=new T.DirectionalLight(0xfff3dd,0.75);sun.position.set(18,30,10);sun.castShadow=true;
+ Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22});sun.shadow.mapSize.set(2048,2048);s.add(sun);
+ const M={},mat=c=>M[c]||(M[c]=new T.MeshLambertMaterial({color:c}));
+ const box=(w,h,d,c,x,y,z,o={})=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),o.m||mat(c));m.position.set(x,y,z);m.castShadow=o.cs!==false;m.receiveShadow=true;s.add(m);return m};
+ const cyl=(r1,r2,h,c,x,y,z,n=16)=>{const m=new T.Mesh(new T.CylinderGeometry(r1,r2,h,n),mat(c));m.position.set(x,y,z);m.castShadow=true;s.add(m);return m};
+ const ball=(r,c,x,y,z)=>{const m=new T.Mesh(new T.SphereGeometry(r,18,14),mat(c));m.position.set(x,y,z);m.castShadow=true;s.add(m);return m};
+ const grass=new T.Mesh(new T.PlaneGeometry(90,90),mat('#6fa84f'));grass.rotation.x=-Math.PI/2;grass.position.y=-0.42;grass.receiveShadow=true;s.add(grass);
+ box(25,0.4,17,'#f1f1ee',0,-0.2,0,{cs:false});
+ const pick3=[];
+ for(const r of R){const f=box(r.w-0.15,0.06,r.d-0.15,r.c,r.x+r.w/2,0.03,r.z+r.d/2,{cs:false});f.userData.room=r.id;pick3.push(f)}
+ const glass=new T.MeshLambertMaterial({color:'#bfe3f2',transparent:true,opacity:0.35});
+ const wall=(x1,z1,x2,z2,h,o={})=>{const L=Math.hypot(x2-x1,z2-z1),dx=(x2-x1)/L,dz=(z2-z1)/L,gap=o.door&&L>3?1.5:0,parts=gap?[[0,L/2-gap/2],[L/2+gap/2,L]]:[[0,L]];
+  for(const[a,b]of parts){const l=b-a,cx=x1+dx*(a+l/2),cz=z1+dz*(a+l/2),horiz=Math.abs(dx)>0.5;
+   box(horiz?l:0.2,h,horiz?0.2:l,'#fafafa',cx,h/2,cz,{m:o.glass?glass:null,cs:!o.glass});
+   if(!o.glass)box(horiz?l:0.22,0.06,horiz?0.22:l,'#34404c',cx,h+0.03,cz,{cs:false})}};
+ wall(-12.5,-8.5,12.5,-8.5,2.4);wall(-12.5,-8.5,-12.5,8.5,2.4);wall(-12.5,8.5,12.5,8.5,0.5);wall(12.5,-8.5,12.5,8.5,0.5);
+ wall(-12,-1,12,-1,1.4,{door:true});wall(0,-1,0,8,1.4,{door:true});wall(7,-1,7,8,1.4,{door:true});
+ wall(-4,-8,-4,-1,1.6,{glass:true});wall(4,-8,4,-1,1.6,{glass:true});
+ for(const x of[-9,-6,6,9])box(1.8,1.1,0.05,'#2b3642',x,1.4,-8.37,{cs:false});
+ for(const z of[2,5])box(0.05,1.1,1.8,'#2b3642',-12.37,1.4,z,{cs:false});
+ box(5,0.08,3.4,'#3aa0cf',0,0.08,-4.5,{cs:false});box(5.6,0.12,0.3,'#f5f5f5',0,0.06,-2.65);box(5.6,0.12,0.3,'#f5f5f5',0,0.06,-6.35);
+ const plant=(x,z,k=1)=>{cyl(0.28*k,0.22*k,0.45*k,'#c96f3b',x,0.23*k,z);ball(0.5*k,'#3f9a4a',x,0.85*k,z);ball(0.35*k,'#5bb85c',x+0.2*k,1.15*k,z-0.1*k)};
+ const tree=(x,z,k)=>{cyl(0.18*k,0.25*k,1.4*k,'#7b5533',x,0.3*k-0.4,z);ball(1.1*k,'#4fa34f',x,1.6*k,z);ball(0.8*k,'#66bb5f',x+0.5*k,2.1*k,z+0.2*k)};
+ plant(-11.3,-7.3);plant(3.3,-7.3);plant(11.3,-7.3);plant(-0.7,7.3);plant(6.3,0);plant(-3.3,-7.3,0.8);plant(-11.3,7.3);
+ [[-16,-6,1.3],[-17,4,1.1],[15.5,-7,1.2],[16.5,3,1],[-6,11.5,0.9],[10,11.5,1.1],[0,-12,1.2],[-10,-12,1],[9,-12.5,1.3]].forEach(t=>tree(...t));
+ for(const z of[1,3.6,6.2])box(0.4,1.6,1.4,'#8a5a32',-11.7,0.8,z);
+ box(2.8,0.5,1,'#4a6fa5',3.5,0.25,6.6);box(2.8,0.6,0.25,'#3d5f8f',3.5,0.55,7.1);box(2.6,0.05,1.8,'#f6efe3',3.5,0.07,5.2,{cs:false});
+ box(4.2,0.9,0.7,'#d9d4cc',9.5,0.45,0);box(4.2,0.06,0.75,'#6b6b6b',9.5,0.93,0);
+ for(const[x,z]of[[8.5,3.5],[10.6,5.8]]){cyl(0.55,0.55,0.06,'#ffffff',x,0.75,z);cyl(0.06,0.06,0.72,'#555',x,0.37,z);for(const a of[0,2.1,4.2])cyl(0.2,0.2,0.45,'#f2a65a',x+Math.cos(a)*0.85,0.23,z+Math.sin(a)*0.85,10)}
+ box(1.6,0.06,0.5,'#e8e3da',-8,0.07,-2.3,{cs:false});box(1.4,1.6,0.08,'#2b3642',-8,1.3,-8.3,{cs:false});
+ box(2,1,0.6,'#b9c4cf',8,0.5,-7.6);
+ const glow=new T.RingGeometry(0.55,1.05,40),agents={};
+ for(const d of D){
+  const g=new T.Group();g.position.set(d.x,0,d.z);s.add(g);const add=(m)=>{m.castShadow=true;g.add(m);m.userData.desk=d.id;pick3.push(m);return m};
+  const mk=(geo,c,x,y,z)=>{const m=new T.Mesh(geo,mat(c));m.position.set(x,y,z);return add(m)};
+  mk(new T.BoxGeometry(1.8,0.08,0.9),'#9a6a3f',0,0.76,0);for(const[x,z]of[[-0.8,-0.35],[0.8,-0.35],[-0.8,0.35],[0.8,0.35]])mk(new T.BoxGeometry(0.07,0.74,0.07),'#6f4a2a',x,0.37,z);
+  mk(new T.BoxGeometry(0.8,0.5,0.05),'#1d2630',0.1,1.1,0.18);const scr=mk(new T.BoxGeometry(0.72,0.42,0.02),'#7fd1ff',0.1,1.1,0.21);scr.material=new T.MeshBasicMaterial({color:'#7fd1ff'});
+  mk(new T.BoxGeometry(0.5,0.06,0.5),'#2a2f36',0,0.48,-0.75);mk(new T.BoxGeometry(0.5,0.6,0.08),'#2a2f36',0,0.8,-1.0);
+  mk(new T.CylinderGeometry(0.22,0.26,0.6,14),d.shirt,0,0.82,-0.72);mk(new T.SphereGeometry(0.2,16,12),'#e8b98f',0,1.32,-0.72);
+  const hair=mk(new T.SphereGeometry(0.21,16,12,0,Math.PI*2,0,Math.PI/2),'#3a2a1f',0,1.35,-0.75);
+  const ring=new T.Mesh(glow,new T.MeshBasicMaterial({color:'#22c55e',transparent:true,opacity:0.5,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.set(0,0.08,-0.4);g.add(ring);
+  agents[d.id]={g,ring,scr};
+ }
+ const lbl=$('lbl'),L={};
+ for(const r of R){const e=document.createElement('div');e.className='lb rm';e.textContent=r.name;lbl.append(e);L['r'+r.id]={e,p:new T.Vector3(r.x+r.w/2,1.9,r.z+0.5),a:0.5}}
+ for(const d of D){const e=document.createElement('div');e.className='lb';lbl.append(e);L['a'+d.id]={e,p:new T.Vector3(d.x,0.1,d.z+0.95),a:0.5};
+  const b=document.createElement('div');b.className='bub';lbl.append(b);L['b'+d.id]={e:b,p:new T.Vector3(d.x,2.1,d.z-0.7),a:0.5,b:1}}
+ let W=1,H=1,compact=false;
+ const size=()=>{W=sc.clientWidth;H=sc.clientHeight;rnd.setSize(W,H,false);const asp=W/H,hh=Math.max(15.5/asp,10.5),hw=hh*asp;Object.assign(camera,{left:-hw,right:hw,top:hh,bottom:-hh});camera.updateProjectionMatrix();labelsDirty=true};
+ const ro=new ResizeObserver(size);ro.observe(sc);size();
+ const v=new T.Vector3(),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function labels(){
+  for(const d of D){const[c]=deskStatus(d),a=L['a'+d.id].e;a.className='lb'+(d.id===sel?' sel':'');a.style.display=compact&&d.id!==sel&&c!=='run'?'none':'';a.innerHTML=`<i class="dot ${c}"></i>${esc(d.name)}`;
+   const t=compact&&d.id!==sel?null:bubble(d),b=L['b'+d.id].e;b.style.display=t?'block':'none';if(t)b.textContent=t;
+   const ag=agents[d.id];ag.ring.visible=c==='run'||c==='ok'||d.id===sel;ag.ring.material.color.set(c==='run'||c==='ok'?'#22c55e':'#ff5a1f');ag.scr.material.color.set(c==='bad'?'#ffb4a8':c==='run'?'#b6f5c9':'#7fd1ff')}
+  labelsDirty=false}
+ function place(){
+  for(const k in L){const o=L[k];if(o.e.style.display==='none')continue;v.copy(o.p).project(camera);const x=(v.x+1)/2*W,y=(1-v.y)/2*H;
+   o.e.style.transform=`translate(${Math.round(x-o.e.offsetWidth*o.a)}px,${Math.round(y-(o.b?o.e.offsetHeight+8:0))}px)`}}
+ function frame(t){
+  if(cam.goal){const k=still?1:0.12;for(const f of['tx','tz','zoom']){cam[f]+=(cam.goal[f]-cam[f])*k}if(Math.abs(cam.goal.zoom-cam.zoom)<0.002&&Math.abs(cam.goal.tx-cam.tx)<0.01)cam.goal=null}
+  const r=60;camera.position.set(cam.tx+r*Math.sin(cam.az)*Math.cos(cam.el),r*Math.sin(cam.el),cam.tz+r*Math.cos(cam.az)*Math.cos(cam.el));camera.lookAt(cam.tx,0,cam.tz);camera.zoom=cam.zoom;camera.updateProjectionMatrix();
+  if(!still)for(const id in agents){const ri=agents[id].ring;if(ri.visible){const p=1+Math.sin(t/380)*0.08;ri.scale.set(p,p,p)}}
+  const cp=W<600&&cam.zoom<1.4;if(cp!==compact){compact=cp;labelsDirty=true}if(labelsDirty)labels();rnd.render(s,camera);place();requestAnimationFrame(frame)}
+ requestAnimationFrame(frame);
+ const ptr=new Map();let downAt=null,pinch=0;const ray=new T.Raycaster(),m2=new T.Vector2();
+ sc.addEventListener('pointerdown',e=>{if(e.target.closest('.ctl'))return;sc.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});downAt={x:e.clientX,y:e.clientY}});
+ sc.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;
+  if(ptr.size===2){const[a,b]=[...ptr.values()],d0=Math.hypot(a.x-b.x,a.y-b.y);p.x=e.clientX;p.y=e.clientY;const[c,d]=[...ptr.values()],d1=Math.hypot(c.x-d.x,c.y-d.y);if(d0>0){cam.goal=null;cam.zoom=Math.min(4,Math.max(0.6,cam.zoom*d1/d0))}pinch=1;return}
+  cam.az-=(e.clientX-p.x)*0.008;cam.el=Math.min(1.2,Math.max(0.35,cam.el+(e.clientY-p.y)*0.004));p.x=e.clientX;p.y=e.clientY});
+ const up=e=>{if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);
+  if(downAt&&!pinch&&Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y)<6){const rc=sc.getBoundingClientRect();m2.set((e.clientX-rc.left)/rc.width*2-1,-((e.clientY-rc.top)/rc.height)*2+1);ray.setFromCamera(m2,camera);
+   const hit=ray.intersectObjects(pick3)[0];if(hit){if(hit.object.userData.desk)pick(hit.object.userData.desk);else{const rid=hit.object.userData.room,first=D.find(d=>d.room===rid);if(first)sel=first.id;focus(rid);render()}}}
+  if(!ptr.size){downAt=null;pinch=0}};
+ sc.addEventListener('pointerup',up);sc.addEventListener('pointercancel',up);
+ sc.addEventListener('wheel',e=>{e.preventDefault();cam.goal=null;cam.zoom=Math.min(4,Math.max(0.6,cam.zoom*(e.deltaY<0?1.1:0.9)))},{passive:false});
+ return {rnd};
+}
+$('zi').onclick=()=>{cam.goal={tx:cam.tx,tz:cam.tz,zoom:Math.min(4,cam.zoom*1.3)}};
+$('zo').onclick=()=>{cam.goal={tx:cam.tx,tz:cam.tz,zoom:Math.max(0.6,cam.zoom/1.3)}};
+$('home').onclick=()=>{focus(null);render()};
+
+/* ---------- storage ---------- */
 const LK='ajanevi-projects';
 function local(){try{return JSON.parse(localStorage.getItem(LK)||'[]')}catch{return[]}}
 function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(items))}catch{}}
 async function put(i){if(db){try{await db.collection('projects').doc(i.id).set(i)}catch{$('store').textContent='Kaydedilemedi, tekrar dene.'}}else saveLocal()}
 async function del(id){if(db){try{await db.collection('projects').doc(id).delete()}catch{$('store').textContent='Silinemedi, tekrar dene.'}}else saveLocal()}
-
 document.addEventListener('click',e=>{
- const r=e.target.closest('.room');if(r){sel=r.dataset.id;render();if(innerWidth<900)$('det').scrollIntoView({behavior:'smooth',block:'start'});return}
+ const rb=e.target.closest('[data-room]');if(rb){const rid=rb.dataset.room;if(rid){const f=D.find(d=>d.room===rid);if(f)sel=f.id}focus(rid);render();return}
  const m=e.target.closest('[data-mv]');if(m){const i=items.find(x=>x.id===m.dataset.mv);if(i){const n={...i,col:m.dataset.to,at:Date.now()};items=items.map(x=>x.id===i.id?n:x);render();put(n)}return}
  const x=e.target.closest('[data-del]');if(x){const id=x.dataset.del;items=items.filter(i=>i.id!==id);render();del(id)}
 });
 $('add').addEventListener('submit',e=>{e.preventDefault();const t=$('nt').value.trim();if(!t)return;
  const i={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:t,desk:$('nd').value,col:'todo',at:Date.now()};
  items=[...items,i];$('nt').value='';sel=i.desk;render();put(i)});
-
 items=local();render();
 $('store').textContent='Bu tarayıcıda kayıtlı. Ortak kayıt bağlanıyor…';
-
 (async()=>{
  let d=null;try{d=await window.claude?.use?.('db')}catch{}
  if(!d){$('store').textContent='İşler yalnızca bu tarayıcıda saklanıyor.';return}
@@ -204,19 +300,18 @@ $('store').textContent='Bu tarayıcıda kayıtlı. Ortak kayıt bağlanıyor…'
   ()=>{clearTimeout(to);$('store').textContent='Ortak kayıt okunamadı; işler bu tarayıcıda.'});
 })();
 
+/* ---------- Instagram via Metricool ---------- */
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const parse=p=>{if(typeof p==='string')p=JSON.parse(p);if(p&&Array.isArray(p.content)&&p.content[0]?.text)p=JSON.parse(p.content[0].text);return p};
 (async()=>{
  let mcp=null;try{mcp=await window.claude?.use?.('mcp')}catch{}
  if(!mcp)return;
- const S='Metricool Social Media Management',now=new Date(),from=new Date(now);from.setDate(from.getDate()-30);
- const later=new Date(now);later.setDate(later.getDate()+30);
+ const S='Metricool Social Media Management',now=new Date(),from=new Date(now);from.setDate(from.getDate()-30);const later=new Date(now);later.setDate(later.getDate()+30);
  mcp.watchTool(S,'getAnalyticsDataByMetrics',{brandId:'8693392',from:ymd(from)+'T00:00:00+03:00',to:ymd(now)+'T23:59:59+03:00',metrics:['IGEV01','IGEV02','IGEV37','IGEV06','IGEV38','IGEV43','IGEV44']},ev=>{
   if(ev.type==='data'){try{
    const rows=(parse(ev.result.payload).rows||[]).slice().sort((a,b)=>String(a[7]).localeCompare(String(b[7])));
    const last=k=>{let v=null;for(const r of rows)if(r[k]!=null)v=Number(r[k]);return v},sum=k=>rows.reduce((s,r)=>s+(r[k]!=null?Number(r[k]):0),0);
-   Object.assign(ig,{state:'live',followers:last(0)??ig.followers,following:last(1)??ig.following,content:sum(2),reach:sum(3),inter:sum(4),gained:sum(5),lost:sum(6),
-    at:new Date(ev.result.cache?.storedAt||Date.now()).toLocaleString('tr-TR',{dateStyle:'medium',timeStyle:'short'})});
+   Object.assign(ig,{state:'live',followers:last(0)??ig.followers,following:last(1)??ig.following,content:sum(2),reach:sum(3),inter:sum(4),gained:sum(5),lost:sum(6),at:new Date(ev.result.cache?.storedAt||Date.now()).toLocaleString('tr-TR',{dateStyle:'medium',timeStyle:'short'})});
   }catch{ig.state='err';ig.err='Metricool yanıtı okunamadı.'}render()}
   else if(ev.type==='error'){ig.state='err';ig.err='Metricool’a ulaşılamadı.';render()}
  },{refetchInterval:30*60*1000});
