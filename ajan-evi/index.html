@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ajan Evi</title>
+<meta name="claude:search" content="Ajan Evi, iki katlı bir evin kesitinde masalarında oturan yapay zekâ ajanlarını gösteren bir kontrol merkezi. Her masaya tıklayınca o ajanın görevi, durumu ve işleri açılır; Instagram masası canlı hesap verilerini, web masası site durumunu gösterir. Altta projelerin Yapılacak, Yapılıyor ve Bitti sütunlarında takip edildiği bir proje panosu vardır. Bebek evi kesiti gibi çizilmiş bir ofis ve kanban panosu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday work tool, warm and orderly
+   IDEA a dollhouse cross-section of a two-storey office: every agent at a lit desk
+   PICTURE the house itself, roof and two floors of rooms, each room a clickable desk
+   COLOUR white ground, steel walls #2f3e4e, warm lit rooms, signal orange accent
+   TYPE Space Grotesk 500/700 + Inter
+   LAYOUT title row, house full width, then desk detail beside project board; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1318);--ink:light-dark(#10161d,#eef2f5);--mut:light-dark(#56616d,#9aa7b3);--wall:#2f3e4e;--wall2:#243140;--room:light-dark(#fff4cf,#33301f);--room2:light-dark(#ffe9a3,#4a4222);--acc:#ff5a1f;--ok:#1f9d55;--warn:#d97706;--bad:#d14343;--line:light-dark(#e3e7eb,#26313b);--card:light-dark(#f6f8fa,#151c23)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,48px);text-wrap:balance}
+h2{font-size:24px}
+h3{font-size:18px}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:20px}
+.top p{margin:6px 0 0;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:14px;white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mut);flex:none}
+.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}.dot.run{background:var(--acc)}
+.house{position:relative}
+.roof{display:block;width:100%;height:clamp(60px,9vw,110px)}
+.sign{position:absolute;left:50%;top:clamp(24px,4.2vw,52px);transform:translateX(-50%);background:var(--acc);color:#fff;font:700 clamp(14px,1.8vw,20px)/1 "Space Grotesk",sans-serif;padding:8px 16px;border-radius:4px;white-space:nowrap}
+.body{background:var(--wall);padding:10px;display:grid;gap:10px;border-radius:0 0 6px 6px}
+.floor{display:grid;gap:10px}
+.f2{grid-template-columns:1.4fr 1fr 1fr}
+.f1{grid-template-columns:repeat(4,minmax(0,1fr))}
+.flabel{color:#cfd8e0;font-size:13px;padding:2px 4px 0}
+.room{all:unset;cursor:pointer;display:grid;grid-template-rows:auto 1fr;background:linear-gradient(var(--room),var(--room2));border-radius:3px;padding:12px 12px 0;min-height:190px;color:var(--ink);position:relative;outline-offset:3px;transition:transform .15s}
+.room:hover{transform:translateY(-2px)}
+.room:focus-visible{outline:3px solid var(--acc)}
+.room[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--acc)}
+.room .nm{font:700 16px/1.2 "Space Grotesk",sans-serif}
+.room .st{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);margin-top:3px}
+.room svg{width:100%;height:110px;align-self:end;display:block}
+.ground{height:14px;background:linear-gradient(90deg,#5b7a3a,#6f8f45);border-radius:0 0 8px 8px}
+.main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;margin-top:28px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:20px}
+.panel .role{color:var(--mut);margin:6px 0 14px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px;margin:14px 0}
+.kv div{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px}
+.kv b{display:block;font:700 clamp(22px,3vw,28px)/1.1 "Space Grotesk",sans-serif;white-space:nowrap}
+.kv span{font-size:13px;color:var(--mut)}
+.small{font-size:13px;color:var(--mut)}
+code{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-size:14px;overflow-wrap:anywhere}
+ul.t{margin:8px 0 0;padding-left:20px}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.col{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;min-height:160px}
+.col h3{display:flex;justify-content:space-between;margin-bottom:10px}
+.col h3 span{color:var(--mut);font-size:14px}
+.item{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px;margin-bottom:8px}
+.item .tt{font-weight:600;overflow-wrap:anywhere}
+.item .row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.tag{font-size:13px;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--acc) 14%,transparent);white-space:nowrap}
+.item .row .sp{flex:1}
+.ib{all:unset;cursor:pointer;width:32px;height:32px;display:grid;place-items:center;border-radius:6px;border:1px solid var(--line);font-size:15px}
+.ib:hover{background:var(--card)}.ib:focus-visible{outline:2px solid var(--acc)}
+form{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+input,select{font:16px Inter,sans-serif;padding:10px 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+input{flex:1 1 220px}
+.btn{font:600 16px Inter,sans-serif;padding:10px 18px;border-radius:6px;border:0;background:var(--acc);color:#fff;min-height:44px;cursor:pointer}
+.btn:focus-visible{outline:3px solid var(--ink)}
+.empty{color:var(--mut);font-size:14px}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.f2,.f1{grid-template-columns:repeat(2,minmax(0,1fr))}.f2 .room:first-child{grid-column:1/-1}.board{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.room{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="desk" viewBox="0 0 200 110">
+<rect x="150" y="30" width="6" height="58" fill="#8a6b45"/><path d="M138 30h30l-6-14h-18z" fill="var(--lamp,#ff5a1f)"/>
+<circle cx="72" cy="40" r="13" fill="#e8b98f"/><path d="M60 36q12-16 25 0q-2-12-12-12q-11 0-13 12z" fill="#3a2a1f"/>
+<rect x="52" y="55" width="40" height="40" rx="12" fill="var(--shirt,#2f6fd8)"/>
+<rect x="96" y="38" width="44" height="30" rx="3" fill="#1d2630"/><rect x="99" y="41" width="38" height="24" rx="2" fill="var(--screen,#7fd1ff)"/><rect x="114" y="68" width="8" height="8" fill="#1d2630"/>
+<rect x="20" y="76" width="164" height="8" rx="2" fill="#a77b4f"/><rect x="20" y="84" width="164" height="4" fill="#7d5b38"/>
+<rect x="28" y="88" width="7" height="22" fill="#7d5b38"/><rect x="170" y="88" width="7" height="22" fill="#7d5b38"/>
+</symbol>
+</svg>
+<div class="wrap">
+<header class="top">
+<div><h1>Ajan Evi</h1><p>Bütün ajanların tek çatı altında. Bir masaya tıkla, işini ve durumunu gör.</p></div>
+<div class="chips" id="sum"></div>
+</header>
+
+<section class="house" aria-label="Ajan Evi masaları">
+<svg class="roof" viewBox="0 0 1000 110" preserveAspectRatio="none" aria-hidden="true">
+<rect x="780" y="8" width="44" height="70" fill="#243140"/>
+<path d="M0 110L500 4L1000 110z" fill="#2f3e4e"/><path d="M40 110L500 14L960 110z" fill="#3c4f63"/>
+</svg>
+<div class="sign">Ajan Evi</div>
+<div class="body">
+<div class="flabel">Üst kat: yönetim ve takip</div>
+<div class="floor f2" id="f2"></div>
+<div class="flabel">Alt kat: yazılım ekibi</div>
+<div class="floor f1" id="f1"></div>
+</div>
+<div class="ground"></div>
+</section>
+
+<section class="main">
+<aside class="panel" id="det" aria-live="polite"></aside>
+<div>
+<h2>Proje panosu</h2>
+<p class="small" id="store">Kayıt yükleniyor…</p>
+<form id="add">
+<label class="small" for="nt" hidden>Yeni iş</label>
+<input id="nt" placeholder="Yeni iş, ör. Ürün fotoğrafı çekimi" maxlength="120" required>
+<label for="nd" hidden>Masa</label>
+<select id="nd"></select>
+<button class="btn" type="submit">Ekle</button>
+</form>
+<div class="board" id="board"></div>
+</div>
+</section>
+</div>
+
+<script>
+{
+const D=[
+{id:'yonetici',f:2,name:'Yönetici',shirt:'#ff5a1f',role:'İşi parçalara böler, masalara dağıtır, sonucu sana toplu getirir.',call:'/ekip <görev>',does:['Planlayıcıdan plan alır','Geliştirici, testçi ve inceleyiciyi sırayla çalıştırır','Sorun çıkarsa en fazla 3 tur düzelttirir']},
+{id:'instagram',f:2,name:'Instagram masası',shirt:'#c13584',role:'@market_boru_profil_ltd hesabını Metricool üzerinden izler.',call:'@instagram-masasi',does:[]},
+{id:'web',f:2,name:'Web masası',shirt:'#1f9d55',role:'sacmarket.com.tr sitesinin durumunu ve içeriğini kontrol eder.',call:'@web-masasi',does:['Erişilebilirlik ve HTTPS','Sayfa başlığı, açıklama, kırık bağlantılar','İletişim bilgisi ve Instagram bağlantısı']},
+{id:'planlayici',f:1,name:'Planlayıcı',shirt:'#6b5bd2',role:'Kodu inceler, adım adım plan çıkarır. Kod yazmaz.',call:'@planlayici',does:['Değişecek dosyalar','Numaralı adımlar','Test planı ve riskler']},
+{id:'gelistirici',f:1,name:'Geliştirici',shirt:'#2f6fd8',role:'Planı uygular, kodu yazar.',call:'@gelistirici',does:['Projenin stiline uyar','Derleme ve testleri çalıştırır','Commit etmez, yöneticiye bırakır']},
+{id:'testci',f:1,name:'Testçi',shirt:'#0f8a8a',role:'Test yazar ve çalıştırır; uygulama kodunu değiştirmez.',call:'@testci',does:['Normal, uç ve hata durumları','Testi geçsin diye zayıflatmaz']},
+{id:'inceleyici',f:1,name:'İnceleyici',shirt:'#b4532a',role:'Değişiklikleri hata ve güvenlik için inceler. Kod yazmaz.',call:'@inceleyici',does:['Doğruluk ve güvenlik','İsteğe uygunluk','Kalite']}];
+const COLS=[['todo','Yapılacak'],['doing','Yapılıyor'],['done','Bitti']];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+let sel='yonetici',items=[],db=null;
+const ig={state:'snap',at:'9 Aralık 2026',followers:2,following:3,content:0,reach:0,inter:0,gained:0,lost:0,sched:null,err:''};
+const web={state:'bad',msg:'9 Aralık 2026 kontrolü: alan adı çözümlenemedi (sunucu bulunamadı). Adres doğruysa siteye bu ortamdan erişime izin verilmesi gerekebilir.'};
+
+function deskStatus(d){
+ if(d.id==='instagram')return ig.state==='live'?['ok','Canlı veri']:ig.state==='err'?['bad','Bağlantı sorunu']:['warn','Son kayıt: '+ig.at];
+ if(d.id==='web')return ['bad','Erişilemedi'];
+ const n=items.filter(i=>i.desk===d.id&&i.col==='doing').length;
+ return n?['run',n+' iş sürüyor']:['','Boşta'];
+}
+function rooms(){
+ for(const f of [2,1])$('f'+f).innerHTML=D.filter(d=>d.f===f).map(d=>{const[c,t]=deskStatus(d);const scr=c==='bad'?'#ffb4a8':c==='run'?'#ffd08a':'#7fd1ff';
+ return `<button class="room" data-id="${d.id}" aria-pressed="${d.id===sel}" style="--shirt:${d.shirt};--screen:${scr}"><div><div class="nm">${esc(d.name)}</div><div class="st"><i class="dot ${c}"></i>${esc(t)}</div></div><svg viewBox="0 0 200 110" aria-hidden="true"><use href="#desk"/></svg></button>`}).join('');
+ const run=items.filter(i=>i.col==='doing').length,todo=items.filter(i=>i.col==='todo').length;
+ $('sum').innerHTML=`<span class="chip"><i class="dot"></i>${D.length} masa</span><span class="chip"><i class="dot run"></i>${run} iş sürüyor</span><span class="chip"><i class="dot"></i>${todo} iş bekliyor</span>`;
+}
+const fmt=n=>n==null?'–':Number(n).toLocaleString('tr-TR');
+function detail(){
+ const d=D.find(x=>x.id===sel),[c,t]=deskStatus(d),mine=items.filter(i=>i.desk===d.id&&i.col!=='done');
+ let h=`<h2>${esc(d.name)}</h2><p class="role">${esc(d.role)}</p><span class="chip"><i class="dot ${c}"></i>${esc(t)}</span>`;
+ if(d.id==='instagram'){
+  h+=`<div class="kv"><div><b>${fmt(ig.followers)}</b><span>Takipçi</span></div><div><b>${fmt(ig.following)}</b><span>Takip edilen</span></div><div><b>${fmt(ig.content)}</b><span>İçerik, son 30 gün</span></div><div><b>${fmt(ig.reach)}</b><span>Erişim, son 30 gün</span></div><div><b>${fmt(ig.inter)}</b><span>Etkileşim, son 30 gün</span></div><div><b>${ig.sched==null?'–':fmt(ig.sched)}</b><span>Planlı paylaşım</span></div></div>`;
+  h+=`<p class="small">${ig.state==='live'?'Metricool’dan canlı, güncelleme: '+esc(ig.at):ig.state==='err'?esc(ig.err)+' Gösterilen rakamlar '+esc(ig.at)+' kaydı.':'Rakamlar '+esc(ig.at)+' kaydı; Metricool bağlantın açıksa sayfa canlı veriyi kendisi çeker.'} İçerik = gönderi + reels + hikâye. Takipçi kazanılan/kaybedilen: +${fmt(ig.gained)} / −${fmt(ig.lost)}.</p>`;
+  h+=`<p class="small"><a href="https://www.instagram.com/market_boru_profil_ltd/">Profili Instagram’da aç</a></p>`;
+ }else if(d.id==='web'){
+  h+=`<p style="margin-top:14px">${esc(web.msg)}</p><p class="small">Site: <a href="https://sacmarket.com.tr">sacmarket.com.tr</a></p><h3 style="margin-top:14px">Kontrol listesi</h3><ul class="t">${d.does.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+ }else h+=`<h3 style="margin-top:16px">Ne yapar</h3><ul class="t">${d.does.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+ h+=`<h3 style="margin-top:16px">Nasıl çağrılır</h3><p class="small">Claude Code’da bu repoda: <code>${esc(d.call)}</code></p>`;
+ h+=`<h3 style="margin-top:16px">Masadaki işler</h3>`+(mine.length?`<ul class="t">${mine.map(i=>`<li>${esc(i.title)} <span class="small">(${i.col==='doing'?'yapılıyor':'yapılacak'})</span></li>`).join('')}</ul>`:'<p class="empty">Bu masada açık iş yok.</p>');
+ $('det').innerHTML=h;
+}
+function board(){
+ $('board').innerHTML=COLS.map(([k,n],ci)=>{const L=items.filter(i=>i.col===k).sort((a,b)=>(b.at||0)-(a.at||0));
+ return `<div class="col"><h3>${n}<span>${L.length}</span></h3>${L.length?L.map(i=>{const d=D.find(x=>x.id===i.desk);return `<div class="item"><div class="tt">${esc(i.title)}</div><div class="row"><span class="tag">${esc(d?d.name:'Masa yok')}</span><span class="sp"></span>${ci>0?`<button class="ib" data-mv="${esc(i.id)}" data-to="${COLS[ci-1][0]}" aria-label="Geri al">←</button>`:''}${ci<2?`<button class="ib" data-mv="${esc(i.id)}" data-to="${COLS[ci+1][0]}" aria-label="İleri taşı">→</button>`:''}<button class="ib" data-del="${esc(i.id)}" aria-label="Sil">×</button></div></div>`}).join(''):'<p class="empty">Boş</p>'}</div>`}).join('');
+}
+function render(){rooms();detail();board()}
+$('nd').innerHTML=D.map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join('');
+
+const LK='ajanevi-projects';
+function local(){try{return JSON.parse(localStorage.getItem(LK)||'[]')}catch{return[]}}
+function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(items))}catch{}}
+async function put(i){if(db){try{await db.collection('projects').doc(i.id).set(i)}catch{$('store').textContent='Kaydedilemedi, tekrar dene.'}}else saveLocal()}
+async function del(id){if(db){try{await db.collection('projects').doc(id).delete()}catch{$('store').textContent='Silinemedi, tekrar dene.'}}else saveLocal()}
+
+document.addEventListener('click',e=>{
+ const r=e.target.closest('.room');if(r){sel=r.dataset.id;render();if(innerWidth<900)$('det').scrollIntoView({behavior:'smooth',block:'start'});return}
+ const m=e.target.closest('[data-mv]');if(m){const i=items.find(x=>x.id===m.dataset.mv);if(i){const n={...i,col:m.dataset.to,at:Date.now()};items=items.map(x=>x.id===i.id?n:x);render();put(n)}return}
+ const x=e.target.closest('[data-del]');if(x){const id=x.dataset.del;items=items.filter(i=>i.id!==id);render();del(id)}
+});
+$('add').addEventListener('submit',e=>{e.preventDefault();const t=$('nt').value.trim();if(!t)return;
+ const i={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:t,desk:$('nd').value,col:'todo',at:Date.now()};
+ items=[...items,i];$('nt').value='';sel=i.desk;render();put(i)});
+
+items=local();render();
+$('store').textContent='Bu tarayıcıda kayıtlı. Ortak kayıt bağlanıyor…';
+
+(async()=>{
+ let d=null;try{d=await window.claude?.use?.('db')}catch{}
+ if(!d){$('store').textContent='İşler yalnızca bu tarayıcıda saklanıyor.';return}
+ db=d;const to=setTimeout(()=>{$('store').textContent='Ortak kayıt yanıt vermedi; sayfayı sonra yenile.'},10000);
+ db.collection('projects').onSnapshot(s=>{clearTimeout(to);items=s.docs.map(x=>({...x.data(),id:x.id}));$('store').textContent='İşler ortak kayıtta; Claude da okuyabilir.';render()},
+  ()=>{clearTimeout(to);$('store').textContent='Ortak kayıt okunamadı; işler bu tarayıcıda.'});
+})();
+
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const parse=p=>{if(typeof p==='string')p=JSON.parse(p);if(p&&Array.isArray(p.content)&&p.content[0]?.text)p=JSON.parse(p.content[0].text);return p};
+(async()=>{
+ let mcp=null;try{mcp=await window.claude?.use?.('mcp')}catch{}
+ if(!mcp)return;
+ const S='Metricool Social Media Management',now=new Date(),from=new Date(now);from.setDate(from.getDate()-30);
+ const later=new Date(now);later.setDate(later.getDate()+30);
+ mcp.watchTool(S,'getAnalyticsDataByMetrics',{brandId:'8693392',from:ymd(from)+'T00:00:00+03:00',to:ymd(now)+'T23:59:59+03:00',metrics:['IGEV01','IGEV02','IGEV37','IGEV06','IGEV38','IGEV43','IGEV44']},ev=>{
+  if(ev.type==='data'){try{
+   const rows=(parse(ev.result.payload).rows||[]).slice().sort((a,b)=>String(a[7]).localeCompare(String(b[7])));
+   const last=k=>{let v=null;for(const r of rows)if(r[k]!=null)v=Number(r[k]);return v},sum=k=>rows.reduce((s,r)=>s+(r[k]!=null?Number(r[k]):0),0);
+   Object.assign(ig,{state:'live',followers:last(0)??ig.followers,following:last(1)??ig.following,content:sum(2),reach:sum(3),inter:sum(4),gained:sum(5),lost:sum(6),
+    at:new Date(ev.result.cache?.storedAt||Date.now()).toLocaleString('tr-TR',{dateStyle:'medium',timeStyle:'short'})});
+  }catch{ig.state='err';ig.err='Metricool yanıtı okunamadı.'}render()}
+  else if(ev.type==='error'){ig.state='err';ig.err='Metricool’a ulaşılamadı.';render()}
+ },{refetchInterval:30*60*1000});
+ mcp.watchTool(S,'getScheduledPosts',{brandId:'8693392',fromDate:ymd(now)+'T00:00:00+03:00',toDate:ymd(later)+'T23:59:59+03:00',timezone:'Europe/Istanbul'},ev=>{
+  if(ev.type==='data'){try{const p=parse(ev.result.payload);const a=Array.isArray(p)?p:(p?.data||p?.posts||[]);ig.sched=a.length}catch{}render()}
+ },{refetchInterval:30*60*1000});
+})();
+}
+</script>
+</body>
+</html>
