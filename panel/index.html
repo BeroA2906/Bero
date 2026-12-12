@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Market Boru panel</title>
-<meta name="claude:search" content="Boru, sac ve profil satan bir firma için ön muhasebe paneli: satış ve alış faturaları, kasa ve banka hareketleri, cariler, stok, raporlar. Yapay zekâ ajanlarıyla (asistan, satış, muhasebe, stok, geliştirici) sohbet edip taslak satış, tahsilat ve stok işlemlerini onaya sunar. e-Fatura XML, PDF ya da fatura fotoğrafı yüklenince kalemleri okuyup belge olarak kontrol ekranına getirir. Koyu çelik kenar çubuğu, turuncu vurgular, beyaz kartlar; küçük bir ERP ya da muhasebe programı gibi.">
+<meta name="claude:search" content="Boru, sac ve profil satan bir firma için ön muhasebe paneli: satış ve alış faturaları, kasa ve banka hareketleri, cariler, stok, raporlar. Proje panosu ve PDF fiyat teklifleri de var. Yapay zekâ ajanlarıyla (asistan, teklif, satış, muhasebe, stok, geliştirici) sohbet edip taslak satış, tahsilat ve stok işlemlerini onaya sunar. e-Fatura XML, PDF ya da fatura fotoğrafı yüklenince kalemleri okuyup belge olarak kontrol ekranına getirir. Koyu çelik kenar çubuğu, turuncu vurgular, beyaz kartlar; küçük bir ERP ya da muhasebe programı gibi.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -66,7 +66,7 @@ button.k:hover{border-color:var(--mut)}
 .k.hot .v{color:var(--acc)}
 .k.warn .v{color:var(--bad)}
 .grid2{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:12px;margin-top:12px}
-.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
 .card h3{margin:0 0 10px;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}
 .card h3 .sp{flex:1}
@@ -176,6 +176,19 @@ textarea.inp{min-height:110px;resize:vertical}
 #toast button{background:none;border:0;color:var(--acc);font-weight:700;min-height:34px}
 claude-people,claude-share{display:inline-flex;align-items:center}
 .scrim{display:none}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:10px;overflow-x:auto;padding-bottom:8px}
+.col{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:8px;min-height:220px}
+.col.over{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.colh{display:flex;gap:6px;align-items:center;padding:4px 4px 2px;font-size:15px}
+.pc{display:flex;flex-direction:column;gap:5px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;cursor:grab;width:100%}
+.pc:hover{border-color:var(--mut)}.pv{font-weight:600;font-variant-numeric:tabular-nums}
+.notes{display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto;margin-top:8px;font-size:15px}
+.notes div{border-left:3px solid var(--line);padding-left:8px}
+b.bad{color:var(--bad)}
+.sheet{position:fixed;left:-10000px;top:0;width:794px;padding:48px;background:#fff;color:#15191e;font:14px/1.45 Barlow,sans-serif;letter-spacing:.1px;color-scheme:light}
+.sh-h{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:3px solid #ff7a2e;padding-bottom:14px}
+.sh-t{width:100%;border-collapse:collapse;margin-top:10px}.sh-t th{background:#15191e;color:#fff;text-align:left;padding:7px 8px;font-size:12px}.sh-t td{padding:7px 8px;border-bottom:1px solid #ddd}.sh-t td:nth-child(n+3),.sh-t th:nth-child(n+3){text-align:right;white-space:nowrap}
+.sh-tot{display:grid;grid-template-columns:auto auto;gap:4px 24px;justify-content:end;margin-top:12px}.sh-tot b{text-align:right}.sh-tot .g{font-size:18px}
 .mini{font-size:14px}
 .thumbs{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px}.thumbs img{height:120px;border-radius:8px;border:1px solid var(--line);flex:none}
 .scanwait{display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px;text-align:center}.spin{width:34px;height:34px;border:4px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
@@ -254,12 +267,12 @@ const trd=s=>{if(!s)return'';const[y,m,d]=s.split('-');return `${d}.${m}.${y}`};
 const AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 const low=s=>String(s??'').toLocaleLowerCase('tr');
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const ICON={genel:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',satislar:'<path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="17" cy="20" r="1"/>',alislar:'<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',hareketler:'<path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>',cariler:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/>',urunler:'<path d="M12 3 3 7.5v9L12 21l9-4.5v-9z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>',raporlar:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',ajanlar:'<rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 7V3M9 12v1M15 12v1M9 16h6"/>',ajanevi:'<path d="M3 11 12 4l9 7M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',ayarlar:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',plus:'<path d="M12 5v14M5 12h14"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',up:'<path d="M4 16v4h16v-4M12 4v12M7 9l5-5 5 5"/>'};
+const ICON={genel:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',satislar:'<path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="17" cy="20" r="1"/>',alislar:'<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',hareketler:'<path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>',cariler:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/>',urunler:'<path d="M12 3 3 7.5v9L12 21l9-4.5v-9z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>',raporlar:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',ajanlar:'<rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 7V3M9 12v1M15 12v1M9 16h6"/>',ajanevi:'<path d="M3 11 12 4l9 7M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',ayarlar:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',plus:'<path d="M12 5v14M5 12h14"/>',projeler:'<path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6M9 11h.01M15 11h.01"/>',teklifler:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',up:'<path d="M4 16v4h16v-4M12 4v12M7 9l5-5 5 5"/>'};
 const ic=(k,c='ic')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]||''}</svg>`;
 const AJAN_EVI='https://claude.ai/artifact/Eaj95vJyP3JeTDh8vx8H9n';
 
 /* ---------- store ---------- */
-const COLS=['cariler','urunler','belgeler','hareketler','hesaplar','ajan','ayarlar'];
+const COLS=['cariler','urunler','belgeler','hareketler','hesaplar','ajan','ayarlar','projeler','teklifler'];
 const blank=()=>Object.fromEntries(COLS.map(c=>[c,new Map()]));
 let RS=blank(),DS=null,demo=false,db=null,dbState='wait',loaded=new Set();
 const S=()=>demo?DS:RS;
@@ -310,20 +323,23 @@ const urunAd=id=>get('urunler',id)?.ad||'—';
 const hesAd=id=>get('hesaplar',id)?.ad||'—';
 
 /* ---------- navigation ---------- */
-const NAV=[[null,[['genel','Genel bakış']]],['Ön muhasebe',[['satislar','Satışlar'],['alislar','Satın almalar'],['hareketler','Kasa ve banka']]],['Kayıtlar',[['cariler','Cariler'],['urunler','Ürünler ve stok']]],['Analiz',[['raporlar','Raporlar']]],['Ekip',[['ajanlar','Ajanlar'],['ajanevi','Ajan Evi']]],['Ayarlar',[['ayarlar','Şirket ve hesaplar']]]];
-const VIEWS=['genel','satislar','alislar','hareketler','cariler','urunler','raporlar','ajanlar','ayarlar'];
+const NAV=[[null,[['genel','Genel bakış']]],['Ön muhasebe',[['satislar','Satışlar'],['alislar','Satın almalar'],['hareketler','Kasa ve banka']]],['Kayıtlar',[['cariler','Cariler'],['urunler','Ürünler ve stok']]],['Projeler',[['projeler','Projeler'],['teklifler','Teklifler']]],['Analiz',[['raporlar','Raporlar']]],['Ekip',[['ajanlar','Ajanlar'],['ajanevi','Ajan Evi']]],['Ayarlar',[['ayarlar','Şirket ve hesaplar']]]];
+const VIEWS=['genel','satislar','alislar','hareketler','projeler','teklifler','cariler','urunler','raporlar','ajanlar','ayarlar'];
 let view='genel',filt={q:'',d:'hepsi'};
 function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'genel';if(v!==view){view=v;filt={q:'',d:'hepsi'};$('#view').scrollTop=0}closeSide();render()}
-function navHtml(){const bad={satislar:C.taslak||0,ajanlar:C.aw||0};return NAV.map(([g,items])=>(g?`<h6>${g}</h6>`:'')+items.map(([id,t])=>id==='ajanevi'?`<a href="${AJAN_EVI}" target="_blank" rel="noopener">${ic(id)}${t}</a>`:`<a href="#${id}" class="${view===id?'on':''}">${ic(id)}${t}${bad[id]?`<span class="n">${bad[id]}</span>`:''}</a>`).join('')).join('')}
+function navHtml(){const bad={satislar:C.taslak||0,ajanlar:C.aw||0,teklifler:takipList().length};return NAV.map(([g,items])=>(g?`<h6>${g}</h6>`:'')+items.map(([id,t])=>id==='ajanevi'?`<a href="${AJAN_EVI}" target="_blank" rel="noopener">${ic(id)}${t}</a>`:`<a href="#${id}" class="${view===id?'on':''}">${ic(id)}${t}${bad[id]?`<span class="n">${bad[id]}</span>`:''}</a>`).join('')).join('')}
 const closeSide=()=>{$('#side').classList.remove('open');$('#scrim').classList.remove('open')};
 
 /* ---------- views ---------- */
+let takipDone=false;
+function dailyTakip(){if(demo)return;const g=get('ayarlar','takip');if(g?.gun===today())return;const L=takipList();put('ayarlar',{id:'takip',gun:today()});if(L.length)say('teklif',`Günaydın. Bugün takip edilecekler:\n${L.slice(0,8).map(x=>'- '+x.t+': '+x.s).join('\n')}\nİstersen her biri için kısa bir takip mesajı yazayım.`)}
 function draw(){
  C=calc();
+ if(!takipDone&&dbState==='ok'&&!demo){takipDone=true;setTimeout(dailyTakip,1500)}
  $('#nav').innerHTML=navHtml();
  const s=sirket();$('#coname').textContent=s.ad||'Şirket';$('#coav').textContent=(s.kisa||initials(s.ad||'MB'));
  $('#demoBar').hidden=!demo;
- const V={genel:vGenel,satislar:()=>vBelge('satis'),alislar:()=>vBelge('alis'),hareketler:vHareket,cariler:vCari,urunler:vUrun,raporlar:vRapor,ajanlar:vAjan,ayarlar:vAyar}[view];
+ const V={genel:vGenel,satislar:()=>vBelge('satis'),alislar:()=>vBelge('alis'),hareketler:vHareket,cariler:vCari,urunler:vUrun,raporlar:vRapor,projeler:vProje,teklifler:vTeklif,ajanlar:vAjan,ayarlar:vAyar}[view];
  const el=$('#view');const keep=el.querySelector('#q');const had=keep&&document.activeElement===keep,pos=had?keep.selectionStart:0;
  if(view==='ajanlar'&&el.querySelector('#agentsPage')){updAgentList();return}
  if(el.contains(chatEl))$('#chatHost').appendChild(chatEl);
@@ -365,6 +381,7 @@ function vGenel(){
  <div class="grid3">
   <div class="card"><h3>Vadesi geçen alacaklar<span class="sp"></span><a href="#satislar">Tümü</a></h3>${listMini(C.overdue.sort((a,b)=>a.vade.localeCompare(b.vade)).slice(0,6).map(b=>[cariAd(b.cari),`${dayDiff(b.vade,C.td)} gün gecikti`,fmt(C.kalan[b.id]),`data-open="${esc(b.id)}"`]),'Vadesi geçen alacak yok.')}</div>
   <div class="card"><h3>Düşük stok<span class="sp"></span><a href="#urunler">Tümü</a></h3>${listMini(C.lowS.slice(0,6).map(u=>[u.ad,`Min ${nf0.format(num(u.min))} ${esc(u.birim||'')}`,`${nf0.format(C.stok[u.id])} ${esc(u.birim||'')}`,`data-urun="${esc(u.id)}"`]),'Tüm ürünler yeterli seviyede.')}</div>
+  <div class="card"><h3>Takip edilecekler<span class="sp"></span><a href="#teklifler">Teklifler</a></h3>${listMini(takipList().slice(0,6).map(x=>[x.t,x.s,fmt(x.v),x.k==='teklif'?`data-teklif="${esc(x.id)}"`:`data-proje="${esc(x.id)}"`]),'Bugün takip edilecek teklif ya da proje yok.')}</div>
   <div class="card"><h3>Son işlemler</h3>${listMini(recent().slice(0,6),'Henüz işlem yok.')}</div>
  </div>`;
 }
@@ -660,17 +677,132 @@ function faturaKontrol(j,urls,upl,src){
   toast(`${b.no} ${b.durum==='onayli'?'onaylandı; stok ve cari güncellendi':'taslak olarak kaydedildi'}`);location.hash=tr==='alis'?'alislar':'satislar';if(fq.length)setTimeout(nextF,400)});
 }
 
+/* ---------- projects & quotes ---------- */
+const ASAMA=[['firsat','Fırsat','#8a939c'],['teklif','Teklif verildi','#1f7fd0'],['kazanildi','Kazanıldı','#ff7a2e'],['sevkiyat','Sevkiyatta','#8a5a2b'],['tamam','Tamamlandı','#1d7a46'],['kaybedildi','Kaybedildi','#c0322b']];
+const asAd=a=>(ASAMA.find(x=>x[0]===a)||ASAMA[0])[1];
+const ILCE=['Bornova','Bayraklı','Karşıyaka','Konak','Buca','Çiğli','Gaziemir','Karabağlar','Narlıdere','Balçova','Güzelbahçe','Menemen','Torbalı','Kemalpaşa','Menderes','Urla','Seferihisar','Çeşme','Aliağa','Foça','Tire','Ödemiş','Bergama','İzmir dışı'];
+const PTUR=['Konut','Site / toplu konut','Ticari bina','Sanayi / fabrika','Otel / AVM','Hastane / okul','Altyapı','Yangın tesisatı','Doğal gaz tesisatı','Diğer'];
+const TD={taslak:['Taslak',''],gonderildi:['Gönderildi','bl'],kabul:['Kabul edildi','ok'],red:['Reddedildi','bad']};
+const projeAd=id=>get('projeler',id)?.ad||'';
+const SARTLAR='Fiyatlarımıza KDV dahil değildir.\nTeslim: Bornova depomuzdan; İzmir içi şantiye teslimi ayrıca konuşulur.\nÖdeme: siparişte peşin ya da mutabık kalınan vade.\nStok durumuna göre teslim süresi sipariş anında teyit edilir.';
+function tTot(t){let ara=0,kd=0;const f=1-num(t.iskonto)/100;(t.kalemler||[]).forEach(k=>{const x=num(k.mik)*num(k.fiyat);ara+=x;kd+=x*f*num(k.kdv)/100});t.ara=r2(ara);t.isk=r2(ara*(1-f));t.kdvT=r2(kd);t.top=r2(ara*f+kd);return t}
+function tNo(){const y=new Date().getFullYear(),p='T-'+y+'-';let mx=0;all('teklifler').forEach(t=>{if((t.no||'').startsWith(p))mx=Math.max(mx,parseInt(t.no.slice(p.length))||0)});return p+String(mx+1).padStart(4,'0')}
+function takipList(){const td=today(),out=[];
+ all('teklifler').filter(t=>t.durum==='gonderildi').forEach(t=>{const g=t.takip||addD(t.gonderim||t.tarih,7);if(g<=td)out.push({k:'teklif',id:t.id,t:`${t.no} · ${t.proje?projeAd(t.proje):cariAd(t.cari)}`,s:`Gönderileli ${dayDiff(t.gonderim||t.tarih,td)} gün oldu, cevap yok`,v:t.top,g})});
+ all('projeler').filter(p=>!['tamam','kaybedildi'].includes(p.asama)&&p.sonTakip&&p.sonTakip<=td).forEach(p=>out.push({k:'proje',id:p.id,t:p.ad,s:`Takip tarihi ${trd(p.sonTakip)} · ${asAd(p.asama)}`,v:num(p.tahmini),g:p.sonTakip}));
+ return out.sort((a,b)=>a.g.localeCompare(b.g))}
+const projeNot=(p,text)=>({...p,notlar:[...(p.notlar||[]),{at:Date.now(),text:String(text).slice(0,600)}].slice(-60)});
+
+let pMode='pano';
+function vProje(){let list=all('projeler');const q=low(filt.q);
+ if(q)list=list.filter(p=>low(p.ad+' '+(p.ilce||'')+' '+cariAd(p.cari)+' '+(p.musteri||'')+' '+(p.tur||'')).includes(q));
+ const acik=list.filter(p=>!['tamam','kaybedildi'].includes(p.asama));const pot=acik.reduce((s,p)=>s+num(p.tahmini),0);const tk=takipList().length;
+ const top=head('Projeler',`${acik.length} açık proje · tahmini iş hacmi <b>${fmt(pot)}</b>${tk?` · bugün <b>${tk} takip</b> var`:''}`,`<button class="btn" data-act="ajanTeklif">${ic('ajanlar')}Teklif ajanı</button><button class="btn dk" data-act="yeniProje">${ic('plus')}Yeni proje</button>`)+
+ `<div class="tools"><input class="inp" id="q" placeholder="Proje, ilçe ya da müşteri ara" value="${esc(filt.q)}"><div class="seg"><button data-pm="pano" class="${pMode==='pano'?'on':''}">Pano</button><button data-pm="liste" class="${pMode==='liste'?'on':''}">Liste</button></div></div>`;
+ if(!all('projeler').length)return top+`<div class="card empty"><b>Henüz proje yok</b>Şantiyeleri ve iş fırsatlarını ekle: hangi müşteri, hangi ilçe, ne malzeme lazım. Teklif ajanı ihtiyaç listesinden teklifi kendisi hazırlar.<div class="row" style="justify-content:center;margin-top:12px"><button class="btn dk" data-act="yeniProje">${ic('plus')}İlk projeyi ekle</button></div></div>`;
+ if(pMode==='liste')return top+`<div class="wrap"><table class="tb stack"><thead><tr><th>Proje</th><th>Müşteri</th><th>İlçe</th><th>Aşama</th><th>Takip</th><th class="r">Tahmini</th></tr></thead><tbody>${list.sort((a,b)=>(b.at||0)-(a.at||0)).map(p=>`<tr data-proje="${esc(p.id)}"><td><b>${esc(p.ad)}</b><div class="sub">${esc(p.tur||'')}</div></td><td>${esc(p.cari?cariAd(p.cari):p.musteri||'')}</td><td>${esc(p.ilce||'')}</td><td><span class="tag" style="color:${(ASAMA.find(x=>x[0]===p.asama)||ASAMA[0])[2]}">${asAd(p.asama)}</span></td><td>${p.sonTakip?`<span class="${p.sonTakip<=C.td&&!['tamam','kaybedildi'].includes(p.asama)?'tag bad':''}">${trd(p.sonTakip)}</span>`:''}</td><td class="r">${fmt(p.tahmini)}</td></tr>`).join('')}</tbody></table></div>`;
+ return top+`<div class="board">${ASAMA.map(([a,t,c])=>{const ps=list.filter(p=>(p.asama||'firsat')===a).sort((x,y)=>(x.sonTakip||'9').localeCompare(y.sonTakip||'9'));const tt=ps.reduce((s,p)=>s+num(p.tahmini),0);
+  return `<div class="col" data-col="${a}"><div class="colh"><span class="dot" style="background:${c}"></span><b>${t}</b><span class="sub">${ps.length}</span><span style="flex:1"></span><span class="sub">${esc(kfmt(tt))}</span></div>${ps.map(p=>{const due=p.sonTakip&&p.sonTakip<=C.td&&!['tamam','kaybedildi'].includes(a);const tn=all('teklifler').filter(x=>x.proje===p.id).length;
+   return `<button class="pc" draggable="true" data-proje="${esc(p.id)}"><b>${esc(p.ad)}</b><span class="sub">${esc(p.cari?cariAd(p.cari):p.musteri||'Müşteri yok')}</span><span class="row" style="gap:6px">${p.ilce?`<span class="tag">${esc(p.ilce)}</span>`:''}${tn?`<span class="tag bl">${tn} teklif</span>`:''}${due?`<span class="tag bad">Takip ${trd(p.sonTakip).slice(0,5)}</span>`:p.sonTakip?`<span class="tag">Takip ${trd(p.sonTakip).slice(0,5)}</span>`:''}</span><span class="pv">${fmt(p.tahmini)}</span></button>`}).join('')||'<p class="sub" style="padding:4px 2px">Boş</p>'}</div>`}).join('')}</div>`}
+
+function vTeklif(){let list=all('teklifler');const q=low(filt.q),f=filt.d;const td=C.td;const tk=new Set(takipList().filter(x=>x.k==='teklif').map(x=>x.id));
+ if(q)list=list.filter(t=>low(t.no+' '+cariAd(t.cari)+' '+projeAd(t.proje)+' '+(t.kalemler||[]).map(k=>k.ad).join(' ')).includes(q));
+ if(f==='takip')list=list.filter(t=>tk.has(t.id));else if(f!=='hepsi')list=list.filter(t=>t.durum===f);
+ list.sort((a,b)=>(b.tarih||'').localeCompare(a.tarih||'')||(b.no||'').localeCompare(a.no||''));
+ const all_=all('teklifler'),acik=all_.filter(t=>t.durum==='gonderildi'),kab=all_.filter(t=>t.durum==='kabul').length,red=all_.filter(t=>t.durum==='red').length;
+ return head('Teklifler',`Cevap bekleyen <b>${acik.length} teklif</b> · ${fmt(acik.reduce((s,t)=>s+num(t.top),0))}${kab+red?` · kazanma oranı <b>%${Math.round(kab/(kab+red)*100)}</b>`:''}`,`<button class="btn" data-act="ajanTeklif">${ic('ajanlar')}Ajana hazırlat</button><button class="btn dk" data-act="yeniTeklif">${ic('plus')}Yeni teklif</button>`)+
+ `<div class="tools"><input class="inp" id="q" placeholder="Teklif no, müşteri, proje ya da ürün ara" value="${esc(filt.q)}"><div class="seg">${[['hepsi','Hepsi'],['taslak','Taslak'],['gonderildi','Gönderildi'],['takip','Takip gerekli'],['kabul','Kabul'],['red','Red']].map(([v,t])=>`<button data-f="${v}" class="${f===v?'on':''}">${t}${v==='takip'&&tk.size?` (${tk.size})`:''}</button>`).join('')}</div></div>`+
+ (list.length?`<div class="wrap"><table class="tb stack"><thead><tr><th>Teklif</th><th>Müşteri / proje</th><th>Tarih</th><th>Geçerlilik</th><th>Durum</th><th class="r">Tutar</th></tr></thead><tbody>${list.slice(0,300).map(t=>`<tr data-teklif="${esc(t.id)}"><td><b>${esc(t.no)}</b>${t.kaynak?`<div class="sub">${esc(t.kaynak)}</div>`:''}</td><td>${esc(cariAd(t.cari))}${t.proje?`<div class="sub">${esc(projeAd(t.proje))}</div>`:''}</td><td>${trd(t.tarih)}</td><td>${trd(t.gecerlilik)}</td><td><span class="tag ${TD[t.durum]?.[1]||''}">${TD[t.durum]?.[0]||esc(t.durum)}</span>${tk.has(t.id)?' <span class="tag bad">Takip</span>':''}${t.durum==='gonderildi'&&t.gecerlilik&&t.gecerlilik<td?' <span class="tag">Süresi doldu</span>':''}</td><td class="r">${fmt(t.top)}</td></tr>`).join('')}</tbody></table></div>`:`<div class="card empty"><b>${q||f!=='hepsi'?'Bu filtreyle teklif yok':'Henüz teklif yok'}</b>Teklifi kendin yaz ya da Teklif ajanına “Bornova’daki site projesi için teklif hazırla” de; ürünleri ve fiyatları kendisi seçip taslağı hazırlar.</div>`)}
+
+function projeForm(ex,preset){const p=ex?{...ex}:{id:uid('p'),ad:'',cari:'',musteri:'',ilce:'Bornova',adres:'',tur:'Konut',asama:'firsat',tahmini:'',baslangic:'',sonTakip:addD(today(),3),yetkili:'',tel:'',ihtiyac:'',notlar:[],...(preset||{})};
+ const cs=all('cariler').filter(c=>c.tur!=='tedarikci').sort((a,b)=>a.ad.localeCompare(b.ad,'tr')).map(c=>[c.id,c.ad]);
+ const m=modal(ex?p.ad:'Yeni proje',`<form id="pf"><div class="fg">${fld('ad','Proje adı',p.ad,'text','required placeholder="Örn. Kazımdirik 48 daireli site"')}${sel('cari','Müşteri (cari)',[['','Cari değil / henüz yok'],...cs],p.cari)}${fld('musteri','Müşteri adı (cari değilse)',p.musteri)}${sel('ilce','İlçe',ILCE,p.ilce)}${fld('adres','Adres / mahalle',p.adres)}${sel('tur','Proje türü',PTUR,p.tur)}${sel('asama','Aşama',ASAMA.map(x=>[x[0],x[1]]),p.asama)}${fld('tahmini','Tahmini malzeme tutarı (₺)',String(p.tahmini||'').replace('.',','),'text','inputmode="decimal"')}${fld('baslangic','Başlangıç',p.baslangic,'date')}${fld('sonTakip','Sonraki takip',p.sonTakip,'date')}${fld('yetkili','Yetkili kişi',p.yetkili)}${fld('tel','Yetkili telefon',p.tel,'tel')}</div>
+ <div class="f" style="margin-top:12px"><label for="f_ihtiyac">İhtiyaç / malzeme listesi</label><textarea class="inp" id="f_ihtiyac" name="ihtiyac" placeholder="Örn. 2&quot; siyah boru 120 boy, 1&quot; doğalgaz borusu 300 boy, 2&quot; küresel vana 40 adet">${esc(p.ihtiyac||'')}</textarea></div></form>`,
+ `${ex?'<button class="btn red" data-pf="sil">Sil</button><span style="flex:1"></span>':''}<button class="btn" data-x>Vazgeç</button><button class="btn pri" data-pf="kaydet">Kaydet</button>`);
+ m.querySelector('.mf').addEventListener('click',e=>{const a=e.target.closest('[data-pf]')?.dataset.pf;if(!a)return;if(a==='sil'){closeM();del('projeler',p.id,p.ad);return}
+  const d=formData(m.querySelector('#pf'));if(!d.ad.trim()){toast('Proje adı gir');return}let o={...p,...d,ad:d.ad.trim(),tahmini:r2(num(d.tahmini)),at:p.at||Date.now()};
+  if(ex&&ex.asama!==o.asama)o=projeNot(o,`Aşama: ${asAd(ex.asama)} → ${asAd(o.asama)}`);if(!ex)o=projeNot(o,'Proje eklendi');put('projeler',o);closeM();toast('Proje kaydedildi')})}
+
+function projeDetay(id){const p=get('projeler',id);if(!p)return;const ts=all('teklifler').filter(t=>t.proje===id).sort((a,b)=>(b.tarih||'').localeCompare(a.tarih||''));const bs=all('belgeler').filter(b=>b.proje===id&&b.durum!=='iptal');
+ const m=modal(p.ad,`<div class="row" style="gap:6px;margin-bottom:10px">${ASAMA.map(([a,t,c])=>`<button class="btn sm ${p.asama===a?'dk':''}" data-as="${a}"><span class="dot" style="background:${c}"></span>${t}</button>`).join('')}</div>
+ <div class="fg" style="margin-bottom:12px"><div><div class="sub">Müşteri</div><b>${esc(p.cari?cariAd(p.cari):p.musteri||'—')}</b></div><div><div class="sub">Konum</div><b>${esc([p.ilce,p.adres].filter(Boolean).join(', ')||'—')}</b></div><div><div class="sub">Tür</div><b>${esc(p.tur||'—')}</b></div><div><div class="sub">Tahmini tutar</div><b>${fmt(p.tahmini)}</b></div><div><div class="sub">Yetkili</div><b>${esc([p.yetkili,p.tel].filter(Boolean).join(' · ')||'—')}</b></div><div><div class="sub">Sonraki takip</div><b class="${p.sonTakip&&p.sonTakip<=C.td?'bad':''}">${trd(p.sonTakip)||'—'}</b></div></div>
+ ${p.ihtiyac?`<div class="card" style="margin-bottom:12px;background:var(--soft)"><h3>İhtiyaç listesi</h3><div style="white-space:pre-wrap">${esc(p.ihtiyac)}</div></div>`:''}
+ <div class="grid2" style="margin-top:0"><div><h3 style="margin:0 0 6px">Teklifler ve satışlar</h3>${ts.length||bs.length?`<table class="tb"><tbody>${ts.map(t=>`<tr data-teklif="${esc(t.id)}"><td><b>${esc(t.no)}</b><div class="sub">${trd(t.tarih)} · ${TD[t.durum]?.[0]||''}</div></td><td class="r">${fmt(t.top)}</td></tr>`).join('')}${bs.map(b=>`<tr data-open="${esc(b.id)}"><td><b>${esc(b.no)}</b><div class="sub">Satış · ${trd(b.tarih)}</div></td><td class="r">${fmt(b.top)}</td></tr>`).join('')}</tbody></table>`:'<p class="sub">Henüz teklif yok.</p>'}</div>
+ <div><h3 style="margin:0 0 6px">Notlar</h3><form id="pn" class="row" style="flex-wrap:nowrap"><input class="inp" id="pnT" placeholder="Görüşme notu ekle…"><button class="btn sm">Ekle</button></form><div class="notes">${(p.notlar||[]).slice().reverse().map(n=>`<div><span class="sub">${esc(new Date(n.at).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'}))}</span><br>${esc(n.text)}</div>`).join('')||'<p class="sub">Not yok.</p>'}</div></div></div>`,
+ `<button class="btn" data-pd="duz">Düzenle</button><button class="btn" data-pd="takip">Takibi 7 gün ertele</button><span style="flex:1"></span><button class="btn" data-pd="teklif">Teklif yaz</button><button class="btn pri" data-pd="ajan">${ic('ajanlar')}Teklif ajanı hazırlasın</button>`);
+ m.querySelector('#pn').addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();const v=m.querySelector('#pnT').value.trim();if(!v)return;put('projeler',projeNot(get('projeler',id),v));projeDetay(id)});
+ m.addEventListener('click',e=>{const a=e.target.closest('[data-as]')?.dataset.as;if(a){const cur=get('projeler',id);if(cur.asama!==a){put('projeler',projeNot({...cur,asama:a},`Aşama: ${asAd(cur.asama)} → ${asAd(a)}`));projeDetay(id)}return}
+  const d=e.target.closest('[data-pd]')?.dataset.pd;if(!d)return;const cur=get('projeler',id);
+  if(d==='duz'){projeForm(cur)}if(d==='takip'){put('projeler',projeNot({...cur,sonTakip:addD(today(),7)},'Takip 7 gün ertelendi'));projeDetay(id)}
+  if(d==='teklif')teklifForm(null,{proje:id,cari:cur.cari});
+  if(d==='ajan'){closeM();openChat('teklif');sendChat(`“${cur.ad}” projesi için ${cur.ihtiyac?'ihtiyaç listesine göre ':''}teklif hazırla.`)}})}
+
+function teklifForm(ex,preset){
+ const t=ex?JSON.parse(JSON.stringify(ex)):{id:uid('t'),no:tNo(),cari:'',proje:'',tarih:today(),gecerlilik:addD(today(),7),iskonto:0,kalemler:[{urun:'',ad:'',mik:1,fiyat:0,kdv:20}],durum:'taslak',kapak:'',sartlar:SARTLAR,...(preset||{})};
+ if(!ex&&t.proje&&!t.cari)t.cari=get('projeler',t.proje)?.cari||'';
+ const cs=all('cariler').filter(c=>c.tur!=='tedarikci').sort((a,b)=>a.ad.localeCompare(b.ad,'tr'));const ps=all('projeler').filter(p=>!['tamam','kaybedildi'].includes(p.asama)||p.id===t.proje).sort((a,b)=>a.ad.localeCompare(b.ad,'tr'));const us=all('urunler').sort((a,b)=>a.ad.localeCompare(b.ad,'tr'));
+ const m=modal(ex?'Teklif '+t.no:'Yeni teklif',`<form id="tf"><div class="fg">${sel('cari','Müşteri',[['','Seç…'],...cs.map(c=>[c.id,c.ad])],t.cari)}${sel('proje','Proje',[['','Proje yok'],...ps.map(p=>[p.id,p.ad])],t.proje)}${fld('no','Teklif no',t.no)}${fld('tarih','Tarih',t.tarih,'date')}${fld('gecerlilik','Geçerlilik',t.gecerlilik,'date')}${fld('iskonto','Genel iskonto %',String(t.iskonto||0).replace('.',','),'text','inputmode="decimal"')}</div>
+ <div style="overflow-x:auto;margin-top:14px"><table class="tb lines" style="min-width:640px"><thead><tr><th>Ürün</th><th style="width:100px">Miktar</th><th style="width:130px">Birim fiyat</th><th style="width:90px">KDV</th><th class="r" style="width:120px">Tutar</th><th style="width:44px"></th></tr></thead><tbody id="tl"></tbody></table></div>
+ <div class="row" style="margin-top:8px"><button type="button" class="btn sm" id="addT">${ic('plus')}Kalem ekle</button></div><div class="tot" id="ttot"></div><div id="twarn"></div>
+ <div class="fg" style="margin-top:12px"><div class="f"><label for="f_kapak">Teklif yazısı</label><textarea class="inp" id="f_kapak" name="kapak" placeholder="Sayın yetkili, … projeniz için fiyat teklifimiz aşağıdadır.">${esc(t.kapak||'')}</textarea></div><div class="f"><label for="f_sartlar">Şartlar</label><textarea class="inp" id="f_sartlar" name="sartlar">${esc(t.sartlar||'')}</textarea></div></div>${t.kaynak?`<p class="sub">Hazırlayan: ${esc(t.kaynak)}</p>`:''}${t.satis&&get('belgeler',t.satis)?`<p class="sub">Satışa çevrildi: <button type="button" class="btn sm" data-open="${esc(t.satis)}">${esc(get('belgeler',t.satis).no)}</button></p>`:''}</form>`,
+ `${ex?'<button class="btn red" data-tb="sil">Sil</button>':''}<button class="btn" data-tb="kopya">Metni kopyala</button><button class="btn" data-tb="pdf">PDF indir</button><span style="flex:1"></span>${ex&&t.durum==='gonderildi'?'<button class="btn" data-tb="red">Reddedildi</button><button class="btn" data-tb="kabul">Kabul edildi</button>':''}${ex&&t.durum==='kabul'&&!t.satis?'<button class="btn pri" data-tb="satis">Satışa çevir</button>':''}<button class="btn" data-tb="kaydet">Kaydet</button>${t.durum==='taslak'?'<button class="btn pri" data-tb="gonder">Gönderildi olarak kaydet</button>':''}`);
+ const tl=m.querySelector('#tl');
+ const drawK=()=>{tl.innerHTML=t.kalemler.map((k,i)=>`<tr data-i="${i}"><td><select class="inp" data-k="urun"><option value="">Ürün seç…</option>${us.map(u=>`<option value="${esc(u.id)}" ${u.id===k.urun?'selected':''}>${esc(u.ad)} (stok ${nf0.format(r2(C.stok[u.id]||0))})</option>`).join('')}</select></td><td><input class="inp" data-k="mik" inputmode="decimal" value="${esc(String(k.mik).replace('.',','))}"></td><td><input class="inp" data-k="fiyat" inputmode="decimal" value="${esc(String(k.fiyat).replace('.',','))}"></td><td><select class="inp" data-k="kdv">${[20,10,1,0].map(v=>`<option ${num(k.kdv)===v?'selected':''}>${v}</option>`).join('')}</select></td><td class="r" data-t></td><td><button type="button" class="btn sm ghost" data-rm aria-label="Kalemi sil">×</button></td></tr>`).join('');upT()};
+ const upT=()=>{t.iskonto=num(m.querySelector('#f_iskonto').value);tTot(t);tl.querySelectorAll('tr').forEach(tr=>{const k=t.kalemler[+tr.dataset.i];tr.querySelector('[data-t]').textContent=fm(num(k.mik)*num(k.fiyat))});
+  m.querySelector('#ttot').innerHTML=`<span>Ara toplam</span><b>${fmt(t.ara)}</b>${t.isk?`<span>İskonto (%${nf0.format(t.iskonto)})</span><b>−${fmt(t.isk)}</b>`:''}<span>KDV</span><b>${fmt(t.kdvT)}</b><span class="g">Genel toplam</span><b class="g">${fmt(t.top)}</b>`;
+  const w=[];const f=1-num(t.iskonto)/100;t.kalemler.forEach(k=>{const u=get('urunler',k.urun);if(!u)return;if(num(k.fiyat)*f<num(u.alis))w.push(`${u.ad}: iskontolu fiyat alış fiyatının (${fmt(u.alis)}) altında.`);if((C.stok[u.id]||0)<num(k.mik))w.push(`${u.ad}: stok ${nf0.format(r2(C.stok[u.id]||0))} ${u.birim||''}, teklif ${nf0.format(num(k.mik))}.`)});
+  const mal=t.kalemler.reduce((s,k)=>s+num(k.mik)*num(get('urunler',k.urun)?.alis),0);if(t.ara)w.push(`Tahmini brüt kâr: ${fmt(t.ara*f-mal)} (%${nf0.format(Math.round((t.ara*f-mal)/(t.ara*f||1)*100))})`);
+  m.querySelector('#twarn').innerHTML=w.map((x,i)=>`<div class="warnbox" ${i===w.length-1&&t.ara?'style="border-color:var(--line);background:var(--soft)"':''}>${esc(x)}</div>`).join('')};
+ tl.addEventListener('input',e=>{const tr=e.target.closest('tr'),k=t.kalemler[+tr.dataset.i],f=e.target.dataset.k;if(!f)return;if(f==='urun'){const u=get('urunler',e.target.value);k.urun=e.target.value;k.ad=u?.ad||'';k.birim=u?.birim||'';if(u){k.fiyat=num(u.satis);k.kdv=num(u.kdv??20)}drawK();return}k[f]=f==='kdv'?num(e.target.value):e.target.value;upT()});
+ tl.addEventListener('click',e=>{if(e.target.closest('[data-rm]')){t.kalemler.splice(+e.target.closest('tr').dataset.i,1);if(!t.kalemler.length)t.kalemler.push({urun:'',ad:'',mik:1,fiyat:0,kdv:20});drawK()}});
+ m.querySelector('#f_iskonto').addEventListener('input',upT);m.querySelector('#addT').onclick=()=>{t.kalemler.push({urun:'',ad:'',mik:1,fiyat:0,kdv:20});drawK()};
+ m.querySelector('#f_proje').addEventListener('change',e=>{const p=get('projeler',e.target.value);if(p&&p.cari){m.querySelector('#f_cari').value=p.cari}});
+ drawK();
+ const collect=()=>{const d=formData(m.querySelector('#tf'));Object.assign(t,{cari:d.cari,proje:d.proje,no:d.no||t.no,tarih:d.tarih||today(),gecerlilik:d.gecerlilik||addD(today(),7),iskonto:num(d.iskonto),kapak:d.kapak,sartlar:d.sartlar});t.kalemler=t.kalemler.map(k=>({...k,mik:num(k.mik),fiyat:num(k.fiyat),kdv:num(k.kdv)}));tTot(t)};
+ m.querySelector('.mf').addEventListener('click',async e=>{const a=e.target.closest('[data-tb]')?.dataset.tb;if(!a)return;
+  if(a==='sil'){closeM();del('teklifler',t.id,t.no);return}
+  collect();if(a==='kopya'){copy(teklifText(t));return}if(a==='pdf'){teklifPdf(t);return}
+  if(!t.cari){toast('Müşteri seç');return}const ks=t.kalemler.filter(k=>k.urun&&k.mik>0);if(!ks.length){toast('En az bir ürün ve miktar gir');return}t.kalemler=ks;tTot(t);t.at=Date.now();
+  const pr=t.proje&&get('projeler',t.proje);
+  if(a==='gonder'){t.durum='gonderildi';t.gonderim=today();t.takip=addD(today(),7);if(pr)put('projeler',projeNot({...pr,asama:pr.asama==='firsat'?'teklif':pr.asama,sonTakip:t.takip},`${t.no} gönderildi (${fmt(t.top)})`))}
+  if(a==='kabul'){t.durum='kabul';if(pr)put('projeler',projeNot({...pr,asama:['firsat','teklif'].includes(pr.asama)?'kazanildi':pr.asama},`${t.no} kabul edildi`))}
+  if(a==='red'){t.durum='red';if(pr)put('projeler',projeNot(pr,`${t.no} reddedildi`))}
+  if(a==='satis'){const b=totals({id:uid('b'),tur:'satis',no:nextNo('satis'),cari:t.cari,proje:t.proje||'',tarih:today(),vade:addD(today(),30),kalemler:t.kalemler.map(k=>({...k,fiyat:r2(k.fiyat*(1-num(t.iskonto)/100))})),durum:'taslak',not:t.no+' teklifinden',kaynak:'Teklif '+t.no,at:Date.now()});await put('belgeler',b);t.satis=b.id;await put('teklifler',t);closeM();toast(b.no+' satış taslağı oluşturuldu');belgeForm('satis',b);return}
+  await put('teklifler',t);closeM();toast(`${t.no} ${TD[t.durum][0].toLocaleLowerCase('tr')} olarak kaydedildi`);
+  if(a==='kabul'&&!t.satis)setTimeout(()=>teklifForm(get('teklifler',t.id)),300)})}
+
+function teklifText(t){const s=sirket();return `${s.ad}\nFİYAT TEKLİFİ ${t.no}\nSayın ${cariAd(t.cari)}${t.proje?'\nProje: '+projeAd(t.proje):''}\nTarih: ${trd(t.tarih)}  Geçerlilik: ${trd(t.gecerlilik)}\n\n${t.kapak?t.kapak+'\n\n':''}${t.kalemler.filter(k=>k.urun).map(k=>`${k.ad} — ${nf0.format(k.mik)} ${k.birim||''} × ${fmt(k.fiyat)} = ${fmt(k.mik*k.fiyat)}`).join('\n')}\n\nAra toplam: ${fmt(t.ara)}${t.isk?`\nİskonto (%${nf0.format(t.iskonto)}): −${fmt(t.isk)}`:''}\nKDV: ${fmt(t.kdvT)}\nGenel toplam: ${fmt(t.top)}\n\n${t.sartlar||''}`}
+async function teklifPdf(t){const dl=await (async()=>{try{return await window.claude?.use?.('downloads')}catch{return null}})();if(!dl){toast('İndirme bu görünümde yok; metni kopyalayabilirsin');return}
+ toast('PDF hazırlanıyor…');try{await loadJs(CDN+'html2canvas/1.4.1/html2canvas.min.js');await loadJs(CDN+'jspdf/2.5.1/jspdf.umd.min.js')}catch{toast('PDF kütüphanesi yüklenemedi');return}
+ const s=sirket();const el=document.createElement('div');el.className='sheet';
+ el.innerHTML=`<div class="sh-h"><div class="row" style="gap:12px"><svg width="46" height="46" viewBox="0 0 34 34"><circle cx="11" cy="22" r="9" fill="#ff7a2e"/><circle cx="11" cy="22" r="4.5" fill="#fff"/><circle cx="24" cy="11" r="8" fill="#15191e"/><circle cx="24" cy="11" r="4" fill="#fff"/><circle cx="26" cy="26" r="5.5" fill="#7f8892"/><circle cx="26" cy="26" r="2.6" fill="#fff"/></svg><div><b style="font:700 26px/1 'Barlow Condensed',sans-serif">${esc(s.ad||'Market Sac Boru Profil')}</b><div style="font-size:12px;color:#555">${esc([s.adres,s.tel,s.vkn?'VKN '+s.vkn+(s.vd?' / '+s.vd:''):''].filter(Boolean).join(' · '))}</div></div></div><div style="text-align:right"><b style="font:700 24px 'Barlow Condensed',sans-serif">FİYAT TEKLİFİ</b><div>${esc(t.no)}</div><div style="font-size:12px;color:#555">Tarih ${trd(t.tarih)} · Geçerlilik ${trd(t.gecerlilik)}</div></div></div>
+ <div style="margin:18px 0 10px"><b>Sayın ${esc(cariAd(t.cari))}</b>${t.proje?`<div style="color:#555">Proje: ${esc(projeAd(t.proje))}</div>`:''}</div>${t.kapak?`<p>${esc(t.kapak).replace(/\n/g,'<br>')}</p>`:''}
+ <table class="sh-t"><thead><tr><th>#</th><th>Ürün</th><th>Miktar</th><th>Birim fiyat</th><th>KDV</th><th>Tutar</th></tr></thead><tbody>${t.kalemler.filter(k=>k.urun).map((k,i)=>`<tr><td>${i+1}</td><td>${esc(k.ad)}</td><td>${nf0.format(k.mik)} ${esc(k.birim||'')}</td><td>${fmt(k.fiyat)}</td><td>%${k.kdv}</td><td>${fmt(k.mik*k.fiyat)}</td></tr>`).join('')}</tbody></table>
+ <div class="sh-tot"><span>Ara toplam</span><b>${fmt(t.ara)}</b>${t.isk?`<span>İskonto %${nf0.format(t.iskonto)}</span><b>−${fmt(t.isk)}</b>`:''}<span>KDV</span><b>${fmt(t.kdvT)}</b><span class="g">Genel toplam</span><b class="g">${fmt(t.top)}</b></div>
+ ${t.sartlar?`<div style="margin-top:18px;font-size:12px;color:#333"><b>Şartlar</b><br>${esc(t.sartlar).replace(/\n/g,'<br>')}</div>`:''}<div style="margin-top:28px;font-size:12px;color:#777">Borusan Boru ve Unival Ege Bölgesi bayii · ${esc(s.ad||'Market Sac Boru Profil')}</div>`;
+ document.body.appendChild(el);
+ try{const cv=await window.html2canvas(el,{scale:2,backgroundColor:'#ffffff'});const {jsPDF}=window.jspdf;const pdf=new jsPDF({unit:'mm',format:'a4'});const W=210,H=297,ph=cv.width*H/W;let y=0,pg=0;
+  while(y<cv.height){const sc=document.createElement('canvas');sc.width=cv.width;sc.height=Math.min(ph,cv.height-y);sc.getContext('2d').drawImage(cv,0,y,cv.width,sc.height,0,0,cv.width,sc.height);if(pg)pdf.addPage();pdf.addImage(sc.toDataURL('image/jpeg',0.92),'JPEG',0,0,W,sc.height*W/cv.width);y+=ph;pg++}
+  const blob=pdf.output('blob');await dl.save({filename:`${t.no} ${cariAd(t.cari)}.pdf`.replace(/[\\/:*?"<>|]/g,''),data:blob});toast('PDF indirildi')}
+ catch(e){toast('PDF indirilemedi'+(e?.message?': '+e.message:''))}finally{el.remove()}}
+
+/* board drag & drop */
+document.addEventListener('dragstart',e=>{const c=e.target.closest?.('.pc');if(c){e.dataTransfer.setData('text/proje',c.dataset.proje);e.dataTransfer.effectAllowed='move'}});
+document.addEventListener('dragover',e=>{const col=e.target.closest?.('.col');if(col&&[...e.dataTransfer.types].includes('text/proje')){e.preventDefault();col.classList.add('over')}});
+document.addEventListener('dragleave',e=>{e.target.closest?.('.col')?.classList.remove('over')});
+document.addEventListener('drop',e=>{const col=e.target.closest?.('.col');const id=e.dataTransfer?.getData('text/proje');if(col&&id){e.preventDefault();e.stopImmediatePropagation();col.classList.remove('over');const p=get('projeler',id);const a=col.dataset.col;if(p&&p.asama!==a){put('projeler',projeNot({...p,asama:a},`Aşama: ${asAd(p.asama)} → ${asAd(a)}`));toast(`${p.ad}: ${asAd(a)}`)}}},true);
+
 /* ---------- command palette ---------- */
-function palette(){const cmds=[['Fatura yükle (e-Fatura XML, PDF, fotoğraf)','faturaOkut'],['Yeni satış','yeniSatis'],['Yeni alış','yeniAlis'],['Tahsilat al','tahsilat'],['Ödeme yap','odeme'],['Yeni cari','yeniCari'],['Yeni ürün','yeniUrun'],['Ürünleri içe aktar','urunImport'],['Asistana sor','ajanAc'],...VIEWS.map(v=>[NAV.flatMap(g=>g[1]).find(x=>x[0]===v)[1]+' sayfası','#'+v])];
+function palette(){const cmds=[['Fatura yükle (e-Fatura XML, PDF, fotoğraf)','faturaOkut'],['Yeni satış','yeniSatis'],['Yeni teklif','yeniTeklif'],['Yeni proje','yeniProje'],['Teklif ajanına sor','ajanTeklif'],['Yeni alış','yeniAlis'],['Tahsilat al','tahsilat'],['Ödeme yap','odeme'],['Yeni cari','yeniCari'],['Yeni ürün','yeniUrun'],['Ürünleri içe aktar','urunImport'],['Asistana sor','ajanAc'],...VIEWS.map(v=>[NAV.flatMap(g=>g[1]).find(x=>x[0]===v)[1]+' sayfası','#'+v])];
  const m=modal('Ara',`<input class="inp" id="palq" placeholder="Cari, ürün, belge no ya da komut…" autocomplete="off"><div id="palr"></div>`,'','sm');
  const q=m.querySelector('#palq'),res=m.querySelector('#palr');let items=[],sel_=0;
  const run=()=>{const s=low(q.value.trim());items=[];
   cmds.forEach(([t,a])=>{if(!s||low(t).includes(s))items.push({t,s:'Komut',a})});
-  if(s){all('cariler').filter(c=>low(c.ad).includes(s)).slice(0,6).forEach(c=>items.push({t:c.ad,s:'Cari',a:'cari:'+c.id}));all('urunler').filter(u=>low(u.ad+' '+(u.kod||'')).includes(s)).slice(0,6).forEach(u=>items.push({t:u.ad,s:'Ürün',a:'urun:'+u.id}));all('belgeler').filter(b=>low(b.no).includes(s)).slice(0,6).forEach(b=>items.push({t:b.no+' · '+cariAd(b.cari),s:b.tur==='satis'?'Satış':'Alış',a:'belge:'+b.id}));
+  if(s){all('cariler').filter(c=>low(c.ad).includes(s)).slice(0,6).forEach(c=>items.push({t:c.ad,s:'Cari',a:'cari:'+c.id}));all('urunler').filter(u=>low(u.ad+' '+(u.kod||'')).includes(s)).slice(0,6).forEach(u=>items.push({t:u.ad,s:'Ürün',a:'urun:'+u.id}));all('belgeler').filter(b=>low(b.no).includes(s)).slice(0,6).forEach(b=>items.push({t:b.no+' · '+cariAd(b.cari),s:b.tur==='satis'?'Satış':'Alış',a:'belge:'+b.id}));all('projeler').filter(p=>low(p.ad+' '+(p.ilce||'')).includes(s)).slice(0,6).forEach(p=>items.push({t:p.ad,s:'Proje',a:'proje:'+p.id}));all('teklifler').filter(t=>low(t.no+' '+cariAd(t.cari)).includes(s)).slice(0,6).forEach(t=>items.push({t:t.no+' · '+cariAd(t.cari),s:'Teklif',a:'teklif:'+t.id}));
    items.push({t:`“${q.value.trim()}” için asistana sor`,s:'Ajan',a:'ask:'+q.value.trim()})}
   sel_=0;paint()};
  const paint=()=>{res.innerHTML=items.slice(0,14).map((x,i)=>`<button data-i="${i}" class="${i===sel_?'on':''}">${esc(x.t)}<small>${esc(x.s)}</small></button>`).join('')||'<p class="sub" style="padding:10px">Sonuç yok.</p>'};
- const go=x=>{if(!x)return;closeM();const a=x.a;if(a.startsWith('#'))location.hash=a;else if(a.startsWith('cari:'))cariDetay(a.slice(5));else if(a.startsWith('urun:'))urunForm(get('urunler',a.slice(5)));else if(a.startsWith('belge:')){const b=get('belgeler',a.slice(6));b&&belgeForm(b.tur,b)}else if(a.startsWith('ask:')){openChat(desk);sendChat(a.slice(4))}else act(a)};
+ const go=x=>{if(!x)return;closeM();const a=x.a;if(a.startsWith('#'))location.hash=a;else if(a.startsWith('cari:'))cariDetay(a.slice(5));else if(a.startsWith('urun:'))urunForm(get('urunler',a.slice(5)));else if(a.startsWith('belge:')){const b=get('belgeler',a.slice(6));b&&belgeForm(b.tur,b)}else if(a.startsWith('proje:'))projeDetay(a.slice(6));else if(a.startsWith('teklif:'))teklifForm(get('teklifler',a.slice(7)));else if(a.startsWith('ask:')){openChat(desk);sendChat(a.slice(4))}else act(a)};
  q.addEventListener('input',run);q.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){sel_=Math.min(sel_+1,items.length-1);paint();e.preventDefault()}if(e.key==='ArrowUp'){sel_=Math.max(sel_-1,0);paint();e.preventDefault()}if(e.key==='Enter'){go(items[sel_]);e.preventDefault()}});
  res.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)go(items[+b.dataset.i])});run()}
 
@@ -679,11 +811,12 @@ function act(a){
  const need=()=>{if(dbState==='wait'&&!demo){toast('Veriler yükleniyor, bir saniye…');return true}return false};
  if(a==='demoOn'){DS=demoData();demo=true;closeM();render();renderChat();toast('Örnek verilerle geziyorsun');return}
  if(a==='ajanAc'){openChat(desk);return}
+ if(a==='ajanTeklif'){openChat('teklif');return}
  if(a==='faturaOkut'){$('#scanFile').click();return}
  if(a==='sirket'){location.hash='ayarlar';return}
  if(a==='yedek'){const o={};COLS.forEach(c=>o[c]=all(c));copy(JSON.stringify(o,null,1));return}
  if(need())return;
- ({yeniSatis:()=>belgeForm('satis'),yeniAlis:()=>belgeForm('alis'),tahsilat:()=>hareketForm('tahsilat'),odeme:()=>hareketForm('odeme'),yeniCari:()=>cariForm(),yeniUrun:()=>urunForm(),urunImport:()=>importForm('urun'),cariImport:()=>importForm('cari'),hesap:()=>hesapForm()}[a]||(()=>{}))()}
+ ({yeniSatis:()=>belgeForm('satis'),yeniAlis:()=>belgeForm('alis'),tahsilat:()=>hareketForm('tahsilat'),odeme:()=>hareketForm('odeme'),yeniCari:()=>cariForm(),yeniUrun:()=>urunForm(),urunImport:()=>importForm('urun'),cariImport:()=>importForm('cari'),hesap:()=>hesapForm(),yeniProje:()=>projeForm(),yeniTeklif:()=>teklifForm()}[a]||(()=>{}))()}
 document.addEventListener('click',e=>{const t=e.target;
  if(t.closest('[data-x]')||t.id==='ov'){closeM();return}
  const A=t.closest('[data-act]');if(A){e.preventDefault();act(A.dataset.act);return}
@@ -692,6 +825,9 @@ document.addEventListener('click',e=>{const t=e.target;
  const h=t.closest('[data-har]');if(h){closeM();const x=get('hareketler',h.dataset.har);x&&hareketForm(x.tur,x);return}
  const c=t.closest('[data-cari]');if(c){cariDetay(c.dataset.cari);return}
  const u=t.closest('[data-urun]');if(u){urunForm(get('urunler',u.dataset.urun));return}
+ const pj=t.closest('[data-proje]');if(pj){projeDetay(pj.dataset.proje);return}
+ const tk=t.closest('[data-teklif]');if(tk){const x=get('teklifler',tk.dataset.teklif);if(x){closeM();teklifForm(x)}return}
+ const pm=t.closest('#view [data-pm]');if(pm){pMode=pm.dataset.pm;render();return}
  const k=t.closest('[data-hes]');if(k){hesapForm(get('hesaplar',k.dataset.hes));return}
  const f=t.closest('#view [data-f]');if(f){filt.d=f.dataset.f;render();return}});
 document.addEventListener('input',e=>{if(e.target.id==='q'){filt.q=e.target.value;render()}});
@@ -751,7 +887,7 @@ function renderChat(){const D=DESKS.find(x=>x.id===desk);
  box.scrollTop=box.scrollHeight;updAgentList()}
 function msgHtml(m){const D=DESKS.find(x=>x.id===m.desk)||DESKS[0];
  if(m.role==='user')return `<div class="m u">${esc(m.text)}</div>`;
- if(m.role==='event')return `<div class="m ev">${esc(m.text)}</div>`;
+ if(m.role==='event')return `<div class="m ev">${esc(m.text)}${m.ref?.teklif&&get('teklifler',m.ref.teklif)?` <button class="btn sm" data-teklif="${esc(m.ref.teklif)}">Teklifi aç</button>`:''}</div>`;
  if(m.role==='card'){const c=m.card||{};const st=c.state;return `<div class="cardm ${st!=='bekliyor'?'x':''}"><h4>${esc(c.baslik||'Onay bekliyor')}<span class="sp" style="flex:1"></span><span class="tag ${st==='onaylandi'?'ok':st==='reddedildi'?'bad':'or'}">${st==='onaylandi'?'Onaylandı':st==='reddedildi'?'Vazgeçildi':'Onayın bekleniyor'}</span></h4><ul>${(c.satirlar||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ul>${st==='bekliyor'?`<div class="row"><button class="btn pri sm" data-card="${esc(m.id)}" data-v="ok">Onayla ve kaydet</button><button class="btn sm" data-card="${esc(m.id)}" data-v="edit">Düzenleyip kaydet</button><button class="btn sm ghost" data-card="${esc(m.id)}" data-v="no">Vazgeç</button></div>`:''}</div>`}
  return `<div class="m a"><span class="who">${esc(D.ad)}</span>${esc(m.text)}</div>`}
 const say=(d,text,role='assistant')=>put('ajan',{id:uid('m'),role,desk:d,text:String(text).slice(0,8000),at:Date.now()});
@@ -791,7 +927,42 @@ const TOOLS=[
   execute:cardTool('cari',({ad,tur,tel,sehir})=>({baslik:'Yeni cari · '+ad,data:{ad,tur,tel:tel||'',sehir:sehir||''},satirlar:[CT[tur]||tur,[tel,sehir].filter(Boolean).join(' · ')].filter(Boolean)}))},
  {name:'kod_yaz',description:'Panelde yeni özellik, bölüm ya da değişiklik için buluttaki bir Claude Code oturumunu başlatır; oturum paneli düzenleyip yayınlar ve sonucu bu sohbete yazar. istek: ayrıntılı ve tek başına anlaşılır tarif.',inputSchema:{type:'object',properties:{baslik:{type:'string',maxLength:80},istek:{type:'string',maxLength:3000}},required:['baslik','istek']},execute:kodYaz}
 ];
-const DESK_TOOLS={asistan:TOOLS.map(t=>t.name),satis:['ozet','cari_bul','cari_ekstre','acik_belgeler','urun_bul','satis_taslagi','hareket_taslagi','cari_ekle'],muhasebe:['ozet','cari_bul','cari_ekstre','acik_belgeler','rapor','hareket_taslagi','cari_ekle'],stok:['ozet','urun_bul','dusuk_stok','rapor','cari_bul','alis_taslagi','urun_guncelle'],gelistirici:['ozet','kod_yaz']};
+const findProje=q=>get('projeler',q)||fz(all('projeler'),q||'');
+const projeOz=p=>({ad:p.ad,musteri:p.cari?cariAd(p.cari):p.musteri||'',ilce:p.ilce||'',adres:p.adres||'',tur:p.tur||'',asama:asAd(p.asama),tahmini:num(p.tahmini),sonraki_takip:p.sonTakip||'',teklif_sayisi:all('teklifler').filter(t=>t.proje===p.id).length});
+TOOLS.push(
+ {name:'proje_bul',description:'Projeleri (şantiye / iş fırsatı) arar ya da listeler. q: ad, ilçe ya da müşteri; asama: firsat|teklif|kazanildi|sevkiyat|tamam|kaybedildi.',inputSchema:{type:'object',properties:{q:{type:'string'},asama:{type:'string'}}},execute:({q,asama})=>{let l=all('projeler');if(q)l=l.filter(p=>low(p.ad+' '+(p.ilce||'')+' '+cariAd(p.cari)+' '+(p.musteri||'')).includes(low(q)));if(asama)l=l.filter(p=>p.asama===asama);return l.slice(0,30).map(projeOz)}},
+ {name:'proje_detay',description:'Bir projenin ihtiyaç listesi, notları ve teklifleri.',inputSchema:{type:'object',properties:{proje:{type:'string'}},required:['proje']},execute:({proje})=>{const p=findProje(proje);if(!p)throw new Error('Proje bulunamadı');return{...projeOz(p),yetkili:[p.yetkili,p.tel].filter(Boolean).join(' '),ihtiyac:p.ihtiyac||'',notlar:(p.notlar||[]).slice(-10).map(n=>trd(ymd(new Date(n.at)))+': '+n.text),teklifler:all('teklifler').filter(t=>t.proje===p.id).map(t=>({no:t.no,tarih:t.tarih,durum:TD[t.durum]?.[0],tutar:t.top,iskonto:t.iskonto}))}}},
+ {name:'proje_ekle',description:'Yeni proje kaydı açar (doğrudan kaydeder). musteri: cari adı ya da serbest ad.',inputSchema:{type:'object',properties:{ad:{type:'string'},musteri:{type:'string'},ilce:{type:'string'},adres:{type:'string'},tur:{type:'string'},tahmini:{type:'number'},ihtiyac:{type:'string'},not:{type:'string'},takip_gun:{type:'number'}},required:['ad']},
+  execute:async({ad,musteri,ilce,adres,tur,tahmini,ihtiyac,not,takip_gun})=>{const c=musteri?findCari(musteri):null;let p={id:uid('p'),ad:String(ad).slice(0,120),cari:c?.id||'',musteri:c?'':(musteri||''),ilce:ILCE.find(x=>low(x)===low(ilce||''))||ilce||'',adres:adres||'',tur:PTUR.find(x=>low(x)===low(tur||''))||tur||'Diğer',asama:'firsat',tahmini:r2(num(tahmini)),sonTakip:addD(today(),takip_gun!=null?Math.max(0,Math.round(takip_gun)):3),ihtiyac:ihtiyac||'',notlar:[],kaynak:DESKS.find(d=>d.id===curDesk)?.ad,at:Date.now()};p=projeNot(p,'Proje eklendi ('+(p.kaynak||'ajan')+')'+(not?': '+not:''));await put('projeler',p);say(curDesk,`Yeni proje: ${p.ad}`,'event');return{ok:true,proje:p.ad}}},
+ {name:'proje_guncelle',description:'Projenin aşamasını, tahmini tutarını, sonraki takip tarihini değiştirir ya da not ekler (doğrudan kaydeder).',inputSchema:{type:'object',properties:{proje:{type:'string'},asama:{type:'string',enum:ASAMA.map(x=>x[0])},tahmini:{type:'number'},takip_gun:{type:'number',description:'bugünden kaç gün sonra takip'},ihtiyac:{type:'string'},not:{type:'string'}},required:['proje']},
+  execute:async({proje,asama,tahmini,takip_gun,ihtiyac,not})=>{const p0=findProje(proje);if(!p0)throw new Error('Proje bulunamadı');let p={...p0};const ch=[];if(asama&&asama!==p.asama){ch.push(`Aşama: ${asAd(p.asama)} → ${asAd(asama)}`);p.asama=asama}if(tahmini!=null){p.tahmini=r2(num(tahmini));ch.push('Tahmini: '+fmt(p.tahmini))}if(takip_gun!=null){p.sonTakip=addD(today(),Math.max(0,Math.round(takip_gun)));ch.push('Takip: '+trd(p.sonTakip))}if(ihtiyac){p.ihtiyac=ihtiyac;ch.push('İhtiyaç listesi güncellendi')}if(not)ch.push(not);if(!ch.length)throw new Error('Değişiklik yok');p=projeNot(p,ch.join(' · '));await put('projeler',p);return{ok:true,degisiklik:ch}}},
+ {name:'teklif_hazirla',description:'Müşteriye ya da projeye fiyat teklifi taslağı hazırlar ve doğrudan TASLAK olarak kaydeder (müşteriye gönderilmez; patron kontrol edip gönderir). Fiyat verilmezse kayıtlı satış fiyatı kullanılır.',inputSchema:{type:'object',properties:{proje:{type:'string'},musteri:{type:'string'},kalemler:kalemSchema,iskonto_yuzde:{type:'number'},gecerlilik_gun:{type:'number'},teklif_yazisi:{type:'string',description:'müşteriye kısa, kibar Türkçe kapak yazısı'},sartlar:{type:'string'}},required:['kalemler','teklif_yazisi']},
+  execute:async({proje,musteri,kalemler,iskonto_yuzde,gecerlilik_gun,teklif_yazisi,sartlar})=>{C=calc();const p=proje?findProje(proje):null;if(proje&&!p)throw new Error('Proje bulunamadı: '+proje);
+   const c=musteri?findCari(musteri):(p?.cari?get('cariler',p.cari):null);if(!c)throw new Error('Müşteri carisi bulunamadı'+(p&&p.musteri?` (projede “${p.musteri}” yazıyor; önce cari_ekle ile cari açılmasını öner)`:'')+'. cari_bul ile ara.');
+   const eks=[],ks=[];for(const k of (kalemler||[])){const u=findUrun(k.urun||'');if(!u){eks.push(k.urun);continue}ks.push({urun:u.id,ad:u.ad,birim:u.birim,mik:num(k.miktar),fiyat:k.fiyat!=null?num(k.fiyat):num(u.satis),kdv:num(u.kdv??20)})}
+   if(!ks.length)throw new Error('Hiçbir ürün eşleşmedi: '+eks.join(', ')+'. urun_bul ile doğru adları ara.');
+   const isk=Math.max(0,Math.min(30,num(iskonto_yuzde)));const td=today();
+   const t=tTot({id:uid('t'),no:tNo(),cari:c.id,proje:p?.id||'',tarih:td,gecerlilik:addD(td,gecerlilik_gun!=null?Math.max(1,Math.round(gecerlilik_gun)):7),iskonto:isk,kalemler:ks,durum:'taslak',kapak:String(teklif_yazisi||'').slice(0,2000),sartlar:sartlar||SARTLAR,kaynak:DESKS.find(d=>d.id===curDesk)?.ad||'Ajan',at:Date.now()});
+   await put('teklifler',t);if(p)await put('projeler',projeNot(get('projeler',p.id),`${t.no} taslak teklif hazırlandı (${fmt(t.top)})`));
+   const uy=[];const f=1-isk/100;ks.forEach(k=>{const u=get('urunler',k.urun);if(k.fiyat*f<num(u.alis))uy.push(`${u.ad} alış fiyatının altında`);if((C.stok[u.id]||0)<k.mik)uy.push(`${u.ad} stok yetersiz (${nf0.format(r2(C.stok[u.id]||0))})`)});
+   await put('ajan',{id:uid('m'),role:'event',desk:curDesk,text:`${t.no} taslak teklif hazırlandı · ${c.ad} · ${fmt(t.top)}`,ref:{teklif:t.id},at:Date.now()});
+   return{ok:true,teklif_no:t.no,genel_toplam:t.top,kalem:ks.length,bulunamayan_urunler:eks,uyarilar:uy,not:'Taslak kaydedildi; patron Teklifler sayfasından kontrol edip gönderir.'}}},
+ {name:'teklif_listesi',description:'Teklifleri listeler. durum: taslak|gonderildi|kabul|red ya da boş.',inputSchema:{type:'object',properties:{durum:{type:'string'},q:{type:'string'}}},execute:({durum,q})=>{let l=all('teklifler');if(durum)l=l.filter(t=>t.durum===durum);if(q)l=l.filter(t=>low(t.no+' '+cariAd(t.cari)+' '+projeAd(t.proje)).includes(low(q)));return l.sort((a,b)=>(b.tarih||'').localeCompare(a.tarih||'')).slice(0,30).map(t=>({no:t.no,musteri:cariAd(t.cari),proje:projeAd(t.proje),tarih:t.tarih,gecerlilik:t.gecerlilik,durum:TD[t.durum]?.[0],tutar:t.top,gonderim:t.gonderim||''}))}},
+ {name:'teklif_durumu',description:'Patron söylediğinde teklifin durumunu işaretler: gonderildi, kabul ya da red. Kabul edilen teklifi satışa çevirmez; onu patron yapar.',inputSchema:{type:'object',properties:{teklif:{type:'string',description:'teklif no'},durum:{type:'string',enum:['gonderildi','kabul','red']},not:{type:'string'}},required:['teklif','durum']},
+  execute:async({teklif,durum,not})=>{const t0=all('teklifler').find(x=>low(x.no)===low(teklif))||get('teklifler',teklif);if(!t0)throw new Error('Teklif bulunamadı');const t={...t0,durum,at:Date.now()};if(durum==='gonderildi'){t.gonderim=today();t.takip=addD(today(),7)}await put('teklifler',t);
+   const p=t.proje&&get('projeler',t.proje);if(p){let a=p.asama;if(durum==='gonderildi'&&a==='firsat')a='teklif';if(durum==='kabul'&&['firsat','teklif'].includes(a))a='kazanildi';await put('projeler',projeNot({...p,asama:a,sonTakip:durum==='gonderildi'?t.takip:p.sonTakip},`${t.no}: ${TD[durum][0]}${not?' · '+not:''}`))}return{ok:true}}},
+ {name:'takip_listesi',description:'Bugün takip edilmesi gereken teklifleri (gönderilmiş, 7 gündür cevap yok) ve takip tarihi gelen projeleri döndürür.',inputSchema:{type:'object',properties:{}},execute:()=>takipList().slice(0,30).map(x=>({tur:x.k,ad:x.t,durum:x.s,tutar:x.v}))}
+);
+DESKS.splice(2,0,{id:'teklif',ad:'Teklif ajanı',k:'TK',c:'#c2410c',d:'Projeleri takip eder; ihtiyaç listesinden ürün ve fiyat seçip teklif taslağını kendisi hazırlar.',
+ rol:`Teklif ve proje takip ajanısın. Şirket İzmir Bornova'da; Borusan Boru ve Unival Ege bayii; müşteriler çoğunlukla tesisatçılar, müteahhitler, sanayi tesisleri. Görevlerin:
+- Patron bir proje ya da ihtiyaç söylerse: proje yoksa proje_ekle ile aç; ihtiyaç listesindeki her kalemi urun_bul ile eşleştir; teklif_hazirla ile taslak teklifi KENDİN hazırla (onay beklemeden). Eşleşmeyen kalemleri söyle. Kibar, kısa bir Türkçe teklif yazısı yaz (Sayın …, projeniz için teklifimiz…).
+- Fiyat: kayıtlı satış fiyatını kullan. Patron iskonto demediyse iskonto koyma; büyük projede (tahmini 250.000 ₺ üstü) en fazla %3-5 iskonto öner ama uygulamadan önce sor. Asla alış fiyatının altına inme.
+- Stok yetersizse teklif yazısında teslim süresinin teyit edileceğini belirt.
+- Takip: takip_listesi ile bekleyen teklifleri ve projeleri söyle, her biri için kısa bir WhatsApp/telefon takip mesajı taslağı yaz; görüşme sonucu söylenirse proje_guncelle ile not ve yeni takip tarihi gir.
+- Teklifi müşteriye sen göndermezsin; patron Teklifler sayfasından PDF indirip gönderir ve "Gönderildi" işaretler (ya da sana söyler, teklif_durumu ile işaretlersin).`,
+ s:['Bornova’daki projeler için takip listesi','Ege Yapı’ya 40 boy 2" siyah boru ve 20 adet 2" vana teklifi hazırla','Bekleyen tekliflerin durumu ne?']});
+
+const DESK_TOOLS={teklif:['ozet','proje_bul','proje_detay','proje_ekle','proje_guncelle','teklif_hazirla','teklif_listesi','teklif_durumu','takip_listesi','urun_bul','cari_bul','cari_ekstre','cari_ekle'],asistan:TOOLS.map(t=>t.name),satis:['ozet','cari_bul','cari_ekstre','acik_belgeler','urun_bul','proje_bul','teklif_hazirla','teklif_listesi','satis_taslagi','hareket_taslagi','cari_ekle'],muhasebe:['ozet','cari_bul','cari_ekstre','acik_belgeler','rapor','hareket_taslagi','cari_ekle'],stok:['ozet','urun_bul','dusuk_stok','rapor','cari_bul','alis_taslagi','urun_guncelle'],gelistirici:['ozet','kod_yaz']};
 
 const CCR='Claude Code Remote',ENV='env_01GCsZB23N7T3m9zsebBCGJT',SLUG='f497a6ee-de32-460a-aec8-260c72850a75';
 const pl=r=>{let p=r?.payload??r;if(typeof p==='string'){try{p=JSON.parse(p)}catch{}}if(p&&Array.isArray(p.content)&&p.content[0]?.text!=null){const t=p.content[0].text;try{p=JSON.parse(t)}catch{p=t}}return p};
@@ -854,6 +1025,22 @@ function demoData(){const s=blank();let seed=7;const rnd=()=>(seed=(seed*16807)%
    const ks=pool.slice(0,3).map(u=>({urun:u.id,ad:u.ad,birim:u.birim,mik:Math.ceil(u.min*(0.6+rnd()*0.8)),fiyat:u.alis,kdv:20}));const b=totals({id:'ba'+na,tur:'alis',no:`A-${y}-${String(++na).padStart(4,'0')}`,cari:t,tarih:dt,vade:addD(dt,30),kalemler:ks,durum:'onayli',at:na});s.belgeler.set(b.id,b);
    if(d<-30)s.hareketler.set('ha'+na,{id:'ha'+na,tur:'odeme',cari:t,hesap:'k1',tutar:b.top,tarih:addD(dt,30),aciklama:b.no+' ödemesi',at:na})}
   if(d%7===0)s.hareketler.set('hm'+d,{id:'hm'+d,tur:'masraf',hesap:'k0',tutar:pick([850,1240,2300,640]),tarih:dt,aciklama:pick(['Nakliye','Yakıt','Forklift bakım','Kırtasiye'])})}
+ // demo projects & quotes (sample)
+ const PJ=[['Kazımdirik 48 daireli site','c0','Bornova','Kazımdirik Mah.','Site / toplu konut','teklif',420000,-9,'2" siyah boru 140 boy, 1" doğal gaz borusu 300 boy, 2" küresel vana 40 adet, dirsek 2" 200 adet'],
+  ['Erzene Mah. ofis binası','c1','Bornova','Erzene Mah.','Ticari bina','firsat',180000,1,'Yangın hattı Firesist 3" 60 boy, kelepçe 1" 400 adet'],
+  ['Pınarbaşı fabrika yangın hattı','c2','Bornova','Pınarbaşı','Yangın tesisatı','kazanildi',265000,4,'Firesist 3" 120 boy, 2" vana 25 adet'],
+  ['Mavişehir rezidans doğal gaz','c6','Karşıyaka','Mavişehir','Doğal gaz tesisatı','teklif',150000,-2,'3/4" doğal gaz borusu 400 boy, 1" küresel vana 80 adet'],
+  ['Gaziemir lojistik depo çatı','c3','Gaziemir','Sarnıç','Sanayi / fabrika','sevkiyat',310000,6,'Galvaniz sac 0,5 mm 220 levha, kutu profil 60×40 90 boy'],
+  ['Evka-3 okul ısıtma yenileme','','Bornova','Evka-3','Hastane / okul','firsat',95000,0,'1 1/4" galvaniz boru 80 boy'],
+  ['Torbalı OSB atölye','c4','Torbalı','OSB','Sanayi / fabrika','tamam',128000,null,''],
+  ['Buca villa projesi','c7','Buca','Şirinyer','Konut','kaybedildi',62000,null,'']];
+ PJ.forEach(([ad,c,ilce,adres,tur,asama,th,tk,ih],i)=>s.projeler.set('p'+i,{id:'p'+i,ad,cari:c,musteri:c?'':'Bornova Belediyesi (cari değil)',ilce,adres,tur,asama,tahmini:th,sonTakip:tk==null?'':addD(td,tk),yetkili:'Saha şefi',tel:'0532 555 01'+pad(i+20),ihtiyac:ih,notlar:[{at:Date.now()-86400000*12,text:'Proje eklendi'},{at:Date.now()-86400000*3,text:'Şantiye şefiyle görüşüldü, malzeme listesi alındı'}],at:i}));
+ const mk=(id,no,c,p,dt,dur,ks,isk,gn)=>{const t=tTot({id,no,cari:c,proje:p,tarih:dt,gecerlilik:addD(dt,7),iskonto:isk,kalemler:ks.map(([u,m])=>{const x=s.urunler.get(u);return{urun:u,ad:x.ad,birim:x.birim,mik:m,fiyat:x.satis,kdv:20}}),durum:dur,kapak:'Sayın yetkili, projeniz için fiyat teklifimizi bilgilerinize sunarız.',sartlar:SARTLAR,gonderim:gn||'',at:1});s.teklifler.set(id,t)};
+ mk('t0',`T-${y}-0001`,'c0','p0',addD(td,-12),'gonderildi',[['u2',140],['u4',300],['u12',40],['u13',200]],3,addD(td,-12));
+ mk('t1',`T-${y}-0002`,'c6','p3',addD(td,-5),'gonderildi',[['u4',400],['u11',80]],0,addD(td,-5));
+ mk('t2',`T-${y}-0003`,'c2','p2',addD(td,-20),'kabul',[['u5',120],['u12',25]],2,addD(td,-20));
+ mk('t3',`T-${y}-0004`,'c1','p1',addD(td,-1),'taslak',[['u5',60],['u14',400]],0);
+ mk('t4',`T-${y}-0005`,'c7','p7',addD(td,-30),'red',[['u0',80],['u11',20]],0,addD(td,-30));
  // drain a few products to show low stock
  ['u2','u9','u12'].forEach(id=>{const u=s.urunler.get(id);u.acilis=Math.round(u.min*0.4)});
  // stock must cover demo sales: lift opening stock where negative
